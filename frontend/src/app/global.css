@@ -74,7 +74,17 @@ body {
   html,
   body { min-width: 0; }
 
-  .site-content { padding-top: 60px; }
+  .site-content {
+    display: flex;
+    min-height: 100dvh;
+    padding-top: 60px;
+    flex-direction: column;
+  }
+  .site-content > :first-child { flex: 1 0 auto; }
+  .posts-page,
+  .location-directory,
+  .location-page,
+  .post-page { margin-bottom: 0; }
   .site-content.is-paused,
   .site-content.is-paused.is-deep-paused { transform: none; }
 }
