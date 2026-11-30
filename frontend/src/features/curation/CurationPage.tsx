@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
 import { canonicalCity } from '../../shared/city';
 import { peopleSuggestions } from '../../shared/people';
@@ -14,46 +14,82 @@ type CollectionPlace = { key: string; name: string; image: string | null; catego
 
 function LocationCarousel({ title, places }: { title: string; places: CollectionPlace[] }) {
   const track = useRef<HTMLDivElement>(null);
-  const [edges, setEdges] = useState({ start: true, end: false });
+  const currentIndex = useRef(places.length);
+  const looping = places.length > 1;
+  const signature = places.map((place) => place.key).join('|');
+  const copies = looping ? [0, 1, 2] : [1];
 
-  function updateEdges() {
+  function cardPosition(index: number) {
     const element = track.current;
-    if (!element) return;
-    setEdges({ start: element.scrollLeft < 4, end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 4 });
+    const first = element?.firstElementChild as HTMLElement | null;
+    const card = element?.children[index] as HTMLElement | undefined;
+    return first && card ? card.offsetLeft - first.offsetLeft : 0;
+  }
+
+  function nearestIndex() {
+    const element = track.current;
+    const first = element?.firstElementChild as HTMLElement | null;
+    const second = element?.children[1] as HTMLElement | undefined;
+    if (!element || !first || !second) return 0;
+    const step = second.offsetLeft - first.offsetLeft;
+    return step > 0 ? Math.round(element.scrollLeft / step) : 0;
   }
 
   function move(direction: -1 | 1) {
     const element = track.current;
-    if (!element) return;
-    const cards = Array.from(element.children) as HTMLElement[];
-    if (cards.length < 2) return;
-    const positions = cards.map((card) => card.offsetLeft - cards[0].offsetLeft);
-    const current = element.scrollLeft;
-    const target = direction > 0
-      ? positions.find((position) => position > current + 2)
-      : positions.slice().reverse().find((position) => position < current - 2);
-    if (target === undefined) return;
-    element.scrollTo({ left: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (!element || !looping) return;
+    const next = currentIndex.current + direction;
+    if (next < 0 || next >= places.length * 3) return;
+    currentIndex.current = next;
+    element.scrollTo({ left: cardPosition(next), behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
   }
 
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (!element || !looping) return;
+    currentIndex.current = places.length;
+    element.scrollTo({ left: cardPosition(currentIndex.current), behavior: 'instant' });
+
+    function wrapAtEnd() {
+      if (!element) return;
+      const index = nearestIndex();
+      currentIndex.current = index;
+      if (index < places.length || index >= places.length * 2) {
+        const middleIndex = places.length + ((index % places.length) + places.length) % places.length;
+        currentIndex.current = middleIndex;
+        element.scrollTo({ left: cardPosition(middleIndex), behavior: 'instant' });
+      }
+    }
+    function keepPosition() { element?.scrollTo({ left: cardPosition(currentIndex.current), behavior: 'instant' }); }
+    element.addEventListener('scrollend', wrapAtEnd);
+    window.addEventListener('resize', keepPosition);
+    return () => { element.removeEventListener('scrollend', wrapAtEnd); window.removeEventListener('resize', keepPosition); };
+  }, [signature, looping]);
+
   useEffect(() => {
-    updateEdges();
-    window.addEventListener('resize', updateEdges);
-    return () => window.removeEventListener('resize', updateEdges);
-  }, [places.length]);
+    if (!looping || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const timer = window.setInterval(() => {
+      if (document.hidden || track.current?.contains(document.activeElement)) return;
+      move(1);
+    }, 30_000);
+    return () => window.clearInterval(timer);
+  }, [signature, looping]);
 
   return <section className="curation-carousel" aria-label={title}>
-    <div className="curation-carousel-heading"><h2>{title}</h2><div className="curation-carousel-arrows">
-      <button type="button" aria-label={`Попереднє місце: ${title}`} disabled={edges.start} onClick={() => move(-1)}>←</button>
-      <button type="button" aria-label={`Наступне місце: ${title}`} disabled={edges.end} onClick={() => move(1)}>→</button>
-    </div></div>
-    <div className="curation-carousel-track" ref={track} onScroll={updateEdges}>
-      {places.map((place) => <a className="curation-place-card" href={place.href} key={place.key}>
+    <div className="curation-carousel-heading"><h2>{title}</h2></div>
+    <div className="curation-carousel-stage">
+      <div className="curation-carousel-track" ref={track}>
+      {copies.flatMap((copy) => places.map((place) => <a className="curation-place-card" href={place.href} key={`${copy}-${place.key}`} aria-hidden={looping && copy !== 1 ? true : undefined} tabIndex={looping && copy !== 1 ? -1 : undefined}>
         <span className="curation-place-image">{place.image ? <img src={place.image} alt="" loading="lazy" /> : <Icon name="map" />}</span>
         <strong>{place.name}</strong>
         <span className="curation-place-meta">{place.rating && <>{place.rating} <span className="curation-stars" aria-label="Рейтинг">★★★★★</span> {place.reviews && <span>({place.reviews})</span>} · </>}{place.place}</span>
         <span className="curation-place-category">{place.category}</span>
-      </a>)}
+      </a>))}
+      </div>
+      {looping && <div className="curation-carousel-arrows">
+        <button type="button" aria-label={`Попереднє місце: ${title}`} onClick={() => move(-1)}>←</button>
+        <button type="button" aria-label={`Наступне місце: ${title}`} onClick={() => move(1)}>→</button>
+      </div>}
     </div>
   </section>;
 }
