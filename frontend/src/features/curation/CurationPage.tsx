@@ -4,21 +4,45 @@ import { canonicalCity } from '../../shared/city';
 import { peopleSuggestions } from '../../shared/people';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { getCityCovers, getCityPosts, saveCityCover, saveCityPost, type CityCover, type CityPost } from '../../shared/api/cityContent';
+import { curatedLocations } from '../locations/curatedLocations';
 import tokyoHero from './assets/tokyo-hero.webp';
-import tokyoMuseum from './assets/tokyo-museum.png';
-import sensojiTemple from './assets/sensoji-temple.png';
-import osakaCastle from './assets/osaka-castle.png';
-import meijiShrine from './assets/meiji-shrine.png';
 import './CurationPage.css';
 
 type Props = { query: string; username: string | null; userId: number | null; editPostId?: number };
 
-const featuredPlaces = [
-  { name: 'Токійський національний музей', image: tokyoMuseum, rating: '4,5', reviews: '426' },
-  { name: 'Буддійський храм Сенсо-дзі', image: sensojiTemple, rating: '4,6', reviews: '510' },
-  { name: 'Замок Осака', image: osakaCastle, rating: '4,4', reviews: '389' },
-  { name: 'Храм Мейдзі', image: meijiShrine, rating: '4,7', reviews: '692' },
-];
+type CollectionPlace = { key: string; name: string; image: string | null; category: string; place: string; href: string; rating?: string; reviews?: string };
+
+function LocationCarousel({ title, places }: { title: string; places: CollectionPlace[] }) {
+  const track = useRef<HTMLDivElement>(null);
+  const [edges, setEdges] = useState({ start: true, end: false });
+
+  function updateEdges() {
+    const element = track.current;
+    if (!element) return;
+    setEdges({ start: element.scrollLeft < 4, end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 4 });
+  }
+
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener('resize', updateEdges);
+    return () => window.removeEventListener('resize', updateEdges);
+  }, [places.length]);
+
+  return <section className="curation-carousel" aria-label={title}>
+    <div className="curation-carousel-heading"><h2>{title}</h2><div className="curation-carousel-arrows">
+      <button type="button" aria-label={`Попередні місця: ${title}`} disabled={edges.start} onClick={() => track.current?.scrollBy({ left: -track.current.clientWidth * .8, behavior: 'smooth' })}>←</button>
+      <button type="button" aria-label={`Наступні місця: ${title}`} disabled={edges.end} onClick={() => track.current?.scrollBy({ left: track.current.clientWidth * .8, behavior: 'smooth' })}>→</button>
+    </div></div>
+    <div className="curation-carousel-track" ref={track} onScroll={updateEdges}>
+      {places.map((place) => <a className="curation-place-card" href={place.href} key={place.key}>
+        <span className="curation-place-image">{place.image ? <img src={place.image} alt="" loading="lazy" /> : <Icon name="map" />}</span>
+        <strong>{place.name}</strong>
+        <span className="curation-place-meta">{place.rating && <>{place.rating} <span className="curation-stars" aria-label="Рейтинг">★★★★★</span> {place.reviews && <span>({place.reviews})</span>} · </>}{place.place}</span>
+        <span className="curation-place-category">{place.category}</span>
+      </a>)}
+    </div>
+  </section>;
+}
 
 export default function CurationPage({ query, username, userId, editPostId }: Props) {
   const destination = canonicalCity(query || 'Tokyo');
@@ -31,6 +55,7 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
   const [error, setError] = useState('');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [category, setCategory] = useState('');
+  const [placeSearch, setPlaceSearch] = useState('');
   const [cover, setCover] = useState<CityCover | null>(null);
   const [posts, setPosts] = useState<CityPost[]>([]);
   const [postSearch, setPostSearch] = useState('');
@@ -47,7 +72,7 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
   const postFormRef = useRef<HTMLFormElement>(null);
   const openedEditRef = useRef<number | null>(null);
 
-  useEffect(() => setInput(destination), [destination]);
+  useEffect(() => { setInput(destination); setPlaceSearch(''); }, [destination]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -87,8 +112,19 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
     return () => controller.abort();
   }, [destination]);
 
-  const categories = [...new Set(locations.map((location) => location.category).filter(Boolean))];
-  const visibleLocations = category ? locations.filter((location) => location.category === category) : locations;
+  const featured = isTokyo ? curatedLocations : [];
+  const categories = [...new Set([...featured.map((place) => place.category), ...locations.map((location) => location.category)].filter(Boolean))];
+  const searchTerm = placeSearch.trim().toLocaleLowerCase('uk');
+  const matchesPlace = (place: { name: string; category: string; city: string }) => !searchTerm || `${place.name} ${place.category} ${place.city}`.toLocaleLowerCase('uk').includes(searchTerm);
+  const visibleFeatured = featured.filter((place) => (!category || place.category === category) && matchesPlace(place));
+  const visibleLocations = locations.filter((location) => (!category || location.category === category) && matchesPlace(location));
+  const collectionPlaces: CollectionPlace[] = [
+    ...visibleFeatured.map((place) => ({ key: place.slug, name: place.name, image: place.image, category: place.category, place: place.city, href: `#location?curated=${place.slug}`, rating: place.rating, reviews: place.reviews })),
+    ...visibleLocations.map((place) => ({ key: `user-${place.id}`, name: place.name, image: place.image || place.photos?.[0] || null, category: place.category || 'Місця мандрівників', place: [place.city, place.country].filter(Boolean).join(', '), href: `#location?id=${place.id}` })),
+  ];
+  const groups = [...new Set(collectionPlaces.map((place) => place.category))]
+    .sort((left, right) => (left === 'Культурні об’єкти та пам’ятки' ? -1 : right === 'Культурні об’єкти та пам’ятки' ? 1 : 0))
+    .map((title) => ({ title, places: collectionPlaces.filter((place) => place.category === title) }));
   const visiblePosts = posts.filter((post) => `${post.title} ${post.body}`.toLocaleLowerCase('uk').includes(postSearch.trim().toLocaleLowerCase('uk')));
 
   useEffect(() => {
@@ -180,8 +216,12 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
       </section>
 
       <section className="curation-results" id="collection-results" aria-labelledby="curation-results-title">
+        <div className="curation-location-search-row">
+          <label className="curation-location-search"><Icon name="location" /><input type="search" value={placeSearch} onChange={(event) => setPlaceSearch(event.target.value)} placeholder="Пошук місця у підбірці" aria-label="Пошук місця у підбірці" /></label>
+          <a className="curation-primary-button" href={username ? '#location/new' : '#register'}>Додати місце</a>
+        </div>
         <div className="curation-controls">
-          <p>Відкрийте місця та історії мандрівників</p>
+          <p id="curation-results-title">Місця та історії мандрівників у напрямку «{destination}»</p>
           <button className={`curation-filter-button${filtersOpen ? ' is-active' : ''}`} type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="curation-filters">
             <span className="curation-filter-glyph" aria-hidden="true">☷</span>
             <span>Фільтри</span>
@@ -197,55 +237,19 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
           </div>
         )}
 
-        {isTokyo && (
-          <section className="curation-featured" aria-labelledby="featured-title">
-            <h2 id="featured-title">Культурні об’єкти та пам’ятки</h2>
-            <div className="curation-featured-grid">
-              {featuredPlaces.map((place) => (
-                <article className="curation-featured-card" key={place.name}>
-                  <div className="curation-featured-image">
-                    <img src={place.image} alt={place.name} />
-                  </div>
-                  <h3>{place.name}</h3>
-                  <p>{place.rating} <span className="curation-stars" aria-label="Рейтинг">★★★★★</span> <span>({place.reviews})</span></p>
-                  <span className="curation-featured-category">Культурні об’єкти та пам’ятки</span>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-
-        <div className="curation-section-heading">
-          <div>
-            <p className="eyebrow">ВАША ПІДБІРКА</p>
-            <h2 id="curation-results-title">Місця у напрямку «{destination}»</h2>
-          </div>
-          {!loading && !error && <span>{visibleLocations.length} локацій</span>}
-        </div>
-        <div className="curation-list" aria-live="polite" aria-busy={loading}>
-          {loading && <p className="curation-state">Шукаємо цікаві місця…</p>}
-          {error && <p className="curation-state" role="status">{error}</p>}
-          {!loading && !error && visibleLocations.length === 0 && (
-            <p className="curation-state" role="status">Поки що немає локацій для цього запиту. Спробуйте інше місто або змініть фільтр.</p>
-          )}
-          {!loading && !error && visibleLocations.map((location) => (
-            <a className="curation-card" href={`#location?id=${location.id}`} key={location.id}>
-              <div className="curation-card-art" aria-hidden="true">{location.image ? <img src={location.image} alt="" /> : <Icon name="map" />}</div>
-              <div className="curation-card-copy">
-                <h3>{location.name}</h3>
-                <p>{[location.city, location.country].filter(Boolean).join(', ')}</p>
-                {location.category && <span>{location.category}</span>}
-              </div>
-            </a>
-          ))}
+        <div className="curation-places" aria-live="polite" aria-busy={loading}>
+          {groups.map((group) => <LocationCarousel key={group.title} title={group.title} places={group.places} />)}
+          {loading && !groups.length && <p className="curation-state">Шукаємо цікаві місця…</p>}
+          {error && <p className="curation-inline-error" role="status">Користувацькі місця зараз не завантажилися. Спробуйте ще раз пізніше.</p>}
+          {!loading && !error && groups.length === 0 && <p className="curation-state" role="status">За цим запитом місць поки немає. Спробуйте іншу назву або додайте локацію.</p>}
         </div>
 
         <section className="curation-posts" aria-labelledby="curation-posts-title">
           <div className="curation-section-heading">
             <div><p className="eyebrow">ІСТОРІЇ МАНДРІВНИКІВ</p><h2 id="curation-posts-title">Пости про місто «{destination}»</h2></div>
-            {username && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}
+            {username && posts.length === 0 && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}
           </div>
-          {!contentLoading && !contentError && posts.length > 0 && <label className="curation-post-search"><Icon name="location" /><input value={postSearch} onChange={(event) => setPostSearch(event.target.value)} placeholder="Пошук серед постів" aria-label="Пошук серед постів" /></label>}
+          {!contentLoading && !contentError && posts.length > 0 && <div className="curation-post-tools"><label className="curation-post-search"><Icon name="location" /><input value={postSearch} onChange={(event) => setPostSearch(event.target.value)} placeholder="Пошук серед постів" aria-label="Пошук серед постів" /></label>{username && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}</div>}
           {contentLoading && <p className="curation-state">Завантажуємо історії…</p>}
           {contentError && <div className="curation-empty-city" role="status"><Icon name="map" /><h3>Розкажіть про своє місто</h3><p>Зараз не вдалося перевірити пости й фото для «{destination}». Коли сервіс відновиться, зареєстровані мандрівники зможуть додавати історії та головне фото.</p>{!username && <a className="curation-primary-button" href="#register">Зареєструватися</a>}</div>}
           {!contentLoading && !contentError && posts.length > 0 && visiblePosts.length === 0 && <p className="curation-state">За цим запитом постів немає. Спробуйте інші слова.</p>}

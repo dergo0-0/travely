@@ -29,12 +29,11 @@ export default function LocationDirectory({ username }: Props) {
   return <main className="location-directory">
     <div className="location-directory-heading">
       <div><p className="eyebrow">ВІДКРИВАЙТЕ СВІТ</p><h1>Локації мандрівників</h1><p>Знайдіть місце для наступної подорожі або поділіться власною знахідкою.</p></div>
-      <a className="location-directory-add" href={username ? '#location/new' : '#register'}>Додати локацію</a>
     </div>
-    <label className="location-directory-search">
+    <div className="location-directory-search-row"><label className="location-directory-search">
       <span className="sr-only">Пошук локацій</span>
       <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Пошук за назвою, містом або країною" />
-    </label>
+    </label><a className="location-directory-add" href={username ? '#location/new' : '#register'}>Додати локацію</a></div>
     <div className="location-directory-results" aria-live="polite" aria-busy={loading}>
       {loading && <p className="location-directory-state">Шукаємо локації…</p>}
       {error && <p className="location-directory-state" role="status">{error}</p>}

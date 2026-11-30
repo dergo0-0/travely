@@ -8,6 +8,10 @@
 .route-primary:disabled { opacity: .6; cursor: wait; }
 .routes-filters, .route-form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .routes-filters { padding: 24px; margin-bottom: 32px; border-radius: 24px; background: #fff; }
+.routes-filters { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: end; }
+.routes-create { min-height: 48px; margin-top: 0; white-space: nowrap; }
+@media (max-width: 900px) { .routes-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } .routes-create { justify-self: start; } }
+@media (max-width: 600px) { .routes-filters { grid-template-columns: 1fr; } }
 .routes-filters label, .route-form label { display: grid; gap: 8px; font-size: 14px; font-weight: 700; }
 .routes-filters input, .routes-filters select, .route-form input, .route-form select, .route-form textarea { width: 100%; min-height: 48px; padding: 11px 15px; border: 1px solid #c9c0c6; border-radius: 14px; background: #faf8f9; color: #51464f; }
 .route-form textarea { resize: vertical; line-height: 1.5; }

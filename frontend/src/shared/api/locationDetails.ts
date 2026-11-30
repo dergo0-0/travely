@@ -24,10 +24,11 @@ export async function getLocation(id: number, signal?: AbortSignal): Promise<Loc
   return { ...location, city: canonicalCity(location.city) };
 }
 
-export async function createLocation(location: NewLocation, image?: File | null): Promise<LocationDetail> {
+export async function createLocation(location: NewLocation, images: File[] = []): Promise<LocationDetail> {
   const form = new FormData();
   Object.entries({ ...location, city: canonicalCity(location.city) }).forEach(([key, value]) => form.set(key, String(value)));
-  if (image) form.set('image', image);
+  if (images[0]) form.set('image', images[0]);
+  images.slice(1).forEach((image) => form.append('extra_photos', image));
   const response = await apiRequest('/locations/', {
     method: 'POST',
     body: form,
@@ -39,7 +40,7 @@ export async function createLocation(location: NewLocation, image?: File | null)
     const payload: unknown = await response.json().catch(() => null);
     if (payload && typeof payload === 'object') {
       const fields = payload as Record<string, unknown>;
-      for (const key of ['name', 'country', 'city', 'latitude', 'longitude', 'category', 'address', 'description', 'image', 'non_field_errors', 'detail']) {
+      for (const key of ['name', 'country', 'city', 'latitude', 'longitude', 'category', 'address', 'description', 'image', 'extra_photos', 'non_field_errors', 'detail']) {
         const value = fields[key];
         const message = Array.isArray(value) ? value[0] : value;
         if (typeof message === 'string') throw new Error(message);

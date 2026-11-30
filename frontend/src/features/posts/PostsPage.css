@@ -43,3 +43,8 @@
 .posts-submit:disabled { opacity: .6; cursor: wait; }
 @media (max-width: 900px) { .posts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 700px) { .posts-page { margin-top: 30px; } .posts-heading { align-items: flex-start; flex-direction: column; } .posts-search { margin-top: 30px; } .posts-grid, .posts-form-fields { grid-template-columns: 1fr; } .posts-form { padding: 20px; } }
+.posts-search-row { display: flex; margin: 42px 0 20px; align-items: center; justify-content: space-between; gap: 20px; }
+.posts-search-row .posts-search { width: min(680px, 100%); margin: 0; }
+.posts-search-row .posts-search input { width: 100%; }
+.posts-search-row .posts-create { flex: 0 0 auto; }
+@media (max-width: 700px) { .posts-search-row { margin-top: 30px; align-items: stretch; flex-direction: column; gap: 12px; } .posts-search-row .posts-create { align-self: flex-start; } }

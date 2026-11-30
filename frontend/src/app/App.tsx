@@ -45,6 +45,7 @@ export default function App() {
   const isLocation = backgroundRoute === '#location/new' || backgroundRoute.startsWith('#location?');
   const locationParams = isLocation && backgroundRoute.includes('?') ? new URLSearchParams(backgroundRoute.split('?')[1] ?? '') : null;
   const locationId = Number(locationParams?.get('id'));
+  const curatedSlug = locationParams?.get('curated') ?? undefined;
   const postParams = isPost ? new URLSearchParams(backgroundRoute.split('?')[1] ?? '') : null;
   const postId = Number(postParams?.get('id'));
   const postCity = postParams?.get('city') ?? '';
@@ -100,7 +101,7 @@ export default function App() {
     <>
       <SiteHeader username={username ? displayName || 'Мандрівник' : null} avatar={avatar} isPaused={isAuthOpen} />
       <div className={`site-content${isAuthOpen ? ' is-paused' : ''}${isAuthOpen && isDeepPaused ? ' is-deep-paused' : ''}`} aria-hidden={isAuthOpen}>
-        {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} userId={userId} /> : isPosts ? <PostsPage username={username} /> : isProfile ? <ProfilePage user={profileUser} currentUserId={userId} /> : isRoutes || isRoute ? <RoutesPage id={Number.isInteger(routeId) && routeId > 0 ? routeId : undefined} create={backgroundRoute === '#route/new'} username={username} city={routeParams.get('city') ?? ''} date={routeParams.get('date') ?? ''} people={Number(routeParams.get('people')) || 0} /> : isLocationDirectory ? <LocationDirectory username={username} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} username={username} /> : isCollection ? <CurationPage query={collectionQuery} username={username} userId={userId} editPostId={collectionEditPostId} /> : (
+        {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} userId={userId} /> : isPosts ? <PostsPage username={username} /> : isProfile ? <ProfilePage user={profileUser} currentUserId={userId} /> : isRoutes || isRoute ? <RoutesPage id={Number.isInteger(routeId) && routeId > 0 ? routeId : undefined} create={backgroundRoute === '#route/new'} username={username} city={routeParams.get('city') ?? ''} date={routeParams.get('date') ?? ''} people={Number(routeParams.get('people')) || 0} /> : isLocationDirectory ? <LocationDirectory username={username} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} curatedSlug={curatedSlug} username={username} /> : isCollection ? <CurationPage query={collectionQuery} username={username} userId={userId} editPostId={collectionEditPostId} /> : (
           <main id="home">
             <Hero />
             <DestinationSearch />

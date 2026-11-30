@@ -61,8 +61,8 @@ export default function PostsPage({ username }: Props) {
   }
 
   return <main className="posts-page">
-    <div className="posts-heading"><div><p className="eyebrow">ІСТОРІЇ МАНДРІВНИКІВ</p><h1>Пости</h1><p>Читайте історії про міста й діліться власними відкриттями.</p></div><button className="posts-create" type="button" onClick={username ? openForm : () => { window.location.hash = '#register'; }}>Написати пост <span aria-hidden="true">＋</span></button></div>
-    <label className="posts-search"><span className="sr-only">Пошук постів</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Пошук за містом, назвою чи текстом" /></label>
+    <div className="posts-heading"><div><p className="eyebrow">ІСТОРІЇ МАНДРІВНИКІВ</p><h1>Пости</h1><p>Читайте історії про міста й діліться власними відкриттями.</p></div></div>
+    <div className="posts-search-row"><label className="posts-search"><span className="sr-only">Пошук постів</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Пошук за містом, назвою чи текстом" /></label><button className="posts-create" type="button" onClick={username ? openForm : () => { window.location.hash = '#register'; }}>Написати пост <span aria-hidden="true">＋</span></button></div>
     <div className="posts-filters" aria-label="Фільтр постів"><button type="button" className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>Усе</button><button type="button" className={filter === 'new' ? 'is-active' : ''} onClick={() => setFilter('new')}>Нове за 30 днів</button></div>
     {formOpen && username && <form className="posts-form" ref={formRef} onSubmit={submit} aria-label="Створити пост">
       <div className="posts-form-heading"><div><p className="eyebrow">ВАША ІСТОРІЯ</p><h2>Новий пост</h2></div><button type="button" onClick={() => setFormOpen(false)} aria-label="Закрити форму">×</button></div>

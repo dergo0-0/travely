@@ -10,6 +10,7 @@ export type Location = {
   address: string;
   description: string;
   image: string | null;
+  photos: string[];
   latitude: number | null;
   longitude: number | null;
 };
