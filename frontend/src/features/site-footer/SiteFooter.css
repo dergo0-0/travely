@@ -93,9 +93,9 @@
 
 @media (max-width: 700px) {
   .site-footer {
-    height: 100px;
+    height: 75px;
     min-height: 0;
-    margin-top: 102px;
+    margin-top: 124px;
     padding: 0;
     border-radius: 18px 18px 0 0;
   }
@@ -107,25 +107,25 @@
   }
 
   .footer-brand {
-    position: absolute;
-    bottom: 8px;
-    left: 50%;
-    display: flex;
-    min-height: 0;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    transform: translateX(-50%);
+    display: contents;
   }
 
   .liberty-statue {
+    position: absolute;
+    bottom: 36px;
+    left: 50vw;
     width: auto;
     height: 160px;
+    transform: translateX(-50%);
   }
 
   .footer-brand .brand {
+    position: absolute;
+    bottom: 8px;
+    left: 50vw;
     width: 130px;
     min-height: 22px;
+    transform: translateX(-50%);
   }
 
   .footer-brand .brand-logo {
