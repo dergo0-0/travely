@@ -71,6 +71,9 @@ body {
 }
 
 @media (max-width: 700px) {
+  html,
+  body { min-width: 0; }
+
   .site-content { padding-top: 60px; }
 }
 
