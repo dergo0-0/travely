@@ -18,8 +18,8 @@ export default function SiteHeader({ username, avatar, isPaused }: SiteHeaderPro
       <a className="brand" href="#home" aria-label="TRAVELY — на головну">
         <BrandLogo className="brand-logo" />
       </a>
-      <button className={`mobile-menu-toggle${username ? ' has-account' : ''}`} type="button" aria-label={username ? 'Відкрити меню профілю' : 'Відкрити навігацію'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>
-        {username ? avatar ? <img src={avatar} alt="" /> : <span aria-hidden="true">{username.slice(0, 1).toLocaleUpperCase('uk')}</span> : <span aria-hidden="true">☰</span>}
+      <button className={`mobile-menu-toggle${username ? ' has-account' : ''}${menuOpen ? ' is-open' : ''}`} type="button" aria-label={menuOpen ? username ? 'Закрити меню профілю' : 'Закрити навігацію' : username ? 'Відкрити меню профілю' : 'Відкрити навігацію'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>
+        {username ? avatar ? <img src={avatar} alt="" /> : <span aria-hidden="true">{username.slice(0, 1).toLocaleUpperCase('uk')}</span> : <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>}
       </button>
       <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} id="main-navigation" aria-label="Головна навігація">
         {navigationLinks.map(({ href, label }) => (
