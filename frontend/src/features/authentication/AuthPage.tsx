@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { signIn, signOut, signUp } from '../../shared/api/client';
 import { getProfile, saveProfile, type Profile } from '../../shared/api/profile';
+import AvatarCropper from './AvatarCropper';
 import './AuthPage.css';
 
 type AuthMode = 'login' | 'register' | 'account';
@@ -19,12 +20,28 @@ function PasswordField({ name, placeholder, autoComplete, required = true, disab
 
 export default function AuthPage({ open, mode, username, onClose, onSuccess, onSignOut, onProfileChange }: Props) {
   const dialogRef = useRef<HTMLElement>(null);
+  const avatarInputRef = useRef<HTMLInputElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [profile, setProfile] = useState<Profile | null>(null);
   const [avatar, setAvatar] = useState<File | null>(null);
+  const [avatarOriginal, setAvatarOriginal] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [cropSource, setCropSource] = useState<File | null>(null);
   const isRegister = mode === 'register';
   useEffect(() => { setError(''); }, [mode]);
+  useEffect(() => {
+    if (!avatar) { setAvatarPreview(null); return; }
+    const url = URL.createObjectURL(avatar);
+    setAvatarPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [avatar]);
+  useEffect(() => {
+    if (open && mode === 'account') return;
+    setCropSource(null);
+    setAvatar(null);
+    setAvatarOriginal(null);
+  }, [open, mode]);
   useEffect(() => {
     if (!open || mode !== 'account' || !username) return;
     const controller = new AbortController();
@@ -42,10 +59,28 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
       const saved = await saveProfile(form);
       setProfile(saved);
       setAvatar(null);
+      setAvatarOriginal(null);
       onProfileChange(saved);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Не вдалося зберегти профіль.');
     } finally { setIsLoading(false); }
+  }
+
+  function handleAvatarSelection(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type)) {
+      setError('Оберіть JPG, PNG, WebP або GIF.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError('Фото має бути не більше 8 МБ.');
+      return;
+    }
+    setError('');
+    setAvatarOriginal(file);
+    setCropSource(file);
   }
   useEffect(() => {
     if (!open) return;
@@ -92,12 +127,20 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
   }
 
   return <div className="auth-page" data-open={open} aria-hidden={!open} inert={!open} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
-    <section ref={dialogRef} className={`auth-card${isRegister ? ' auth-card-register' : ''}`} data-mode={mode} role="dialog" aria-modal="true" aria-label={mode === 'account' ? 'Профіль' : isRegister ? 'Реєстрація' : 'Вхід'}>
+    <section ref={dialogRef} className={`auth-card${isRegister ? ' auth-card-register' : ''}`} data-mode={mode} role="dialog" aria-modal="true" aria-hidden={Boolean(cropSource)} inert={Boolean(cropSource)} aria-label={mode === 'account' ? 'Профіль' : isRegister ? 'Реєстрація' : 'Вхід'}>
       <button className="auth-close" type="button" aria-label="Закрити вікно" onClick={onClose}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg></button>
       {mode === 'account' && username ? <div className="auth-account">
         <h1>Мій профіль</h1>
         {profile && <form className="profile-form" key={`${profile.username}-${profile.nickname}-${profile.bio}-${profile.phone}`} onSubmit={handleProfileSave}>
-          <div className="profile-avatar-row">{profile.avatar ? <img src={profile.avatar} alt="Ваш аватар" /> : <span aria-hidden="true">{(profile.nickname || username).slice(0, 1).toUpperCase()}</span>}<label>Змінити аватар<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label></div>
+          <div className="profile-avatar-row">
+            <div className="profile-avatar-preview">{avatarPreview || profile.avatar ? <img src={avatarPreview || profile.avatar || ''} alt="Ваш аватар" /> : <span aria-hidden="true">{(profile.nickname || username).slice(0, 1).toUpperCase()}</span>}</div>
+            <div className="profile-avatar-controls">
+              <input ref={avatarInputRef} type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden onChange={handleAvatarSelection} />
+              <button className="profile-avatar-pick" type="button" onClick={() => avatarInputRef.current?.click()}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z" /><circle cx="12" cy="13" r="3.5" /></svg>{profile.avatar || avatar ? 'Змінити фото' : 'Додати фото'}</button>
+              {avatar && avatarOriginal && <button className="profile-avatar-adjust" type="button" onClick={() => setCropSource(avatarOriginal)}>Змінити кадр</button>}
+              <small>{avatar ? 'Новий аватар з’явиться після збереження профілю.' : 'JPG, PNG, WebP або GIF · до 8 МБ'}</small>
+            </div>
+          </div>
           <label>Нік<input name="nickname" defaultValue={profile.nickname} maxLength={60} placeholder="Як до вас звертатися" /></label>
           <label>Про себе<textarea name="bio" defaultValue={profile.bio} maxLength={1000} rows={3} placeholder="Кілька слів про ваші мандрівки" /></label>
           <label>Телефон (за бажанням)<input name="phone" type="tel" defaultValue={profile.phone} maxLength={32} placeholder="+380…" /><small>Якщо додасте номер, його бачитимуть усі користувачі.</small></label>
@@ -131,5 +174,6 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
         </form>
       </>}
     </section>
+    {cropSource && <AvatarCropper file={cropSource} onApply={(cropped) => { setAvatar(cropped); setCropSource(null); }} onCancel={() => setCropSource(null)} />}
   </div>;
 }

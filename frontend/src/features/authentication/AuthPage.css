@@ -74,9 +74,40 @@
 .profile-form small { font-size: 12px; font-weight: 400; line-height: 1.4; }
 .profile-form .auth-submit { min-height: 54px; margin-top: 6px; }
 .profile-avatar-row { display: flex; align-items: center; gap: 18px; }
-.profile-avatar-row img, .profile-avatar-row > span { display: grid; width: 70px; height: 70px; flex: 0 0 70px; place-items: center; border-radius: 50%; background: #d5c9d1; object-fit: cover; font-size: 30px; }
-.profile-avatar-row label { display: grid; gap: 5px; cursor: pointer; }
-.profile-avatar-row input { max-width: 200px; font-size: 12px; }
+.profile-avatar-preview { display: grid; width: 76px; height: 76px; flex: 0 0 76px; overflow: hidden; place-items: center; border: 2px solid #fff; border-radius: 50%; background: #d5c9d1; box-shadow: 0 6px 18px #51464f20; font-size: 30px; }
+.profile-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.profile-avatar-controls { display: grid; min-width: 0; justify-items: start; gap: 6px; }
+.profile-avatar-controls small { color: #777078; }
+.profile-avatar-pick { display: inline-flex; min-height: 42px; padding: 9px 14px; align-items: center; gap: 9px; border: 1px solid #51464f; border-radius: 14px; background: #51464f; color: #fff; font-size: 13px; font-weight: 700; cursor: pointer; transition: background-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.profile-avatar-pick:hover { background: #665663; box-shadow: 0 7px 18px #51464f24; transform: translateY(-2px); }
+.profile-avatar-pick svg { width: 18px; height: 18px; flex: none; }
+.profile-avatar-adjust { padding: 2px 0; border: 0; background: none; color: #674d60; font-size: 12px; text-decoration: underline; cursor: pointer; }
+.avatar-editor-overlay { position: fixed; z-index: 3000; inset: 0; display: grid; padding: 18px; place-items: safe center; overflow-y: auto; background: #211b23b3; backdrop-filter: blur(8px); animation: avatar-editor-enter .24s ease both; }
+.avatar-editor { position: relative; width: min(100%, 470px); padding: 28px; border: 1px solid #ffffff80; border-radius: 28px; background: #f0ecef; color: #51464f; box-shadow: 0 25px 70px #17101757; animation: avatar-editor-rise .3s cubic-bezier(.2,.8,.2,1) both; }
+.avatar-editor h2 { margin: 0 48px 6px 0; font-size: clamp(21px, 4vw, 27px); font-weight: 500; }
+.avatar-editor > p:not(.auth-error) { margin: 0 0 18px; color: #766d74; font-size: 13px; line-height: 1.5; }
+.avatar-editor-close { position: absolute; top: 17px; right: 17px; width: 36px; height: 36px; border: 1px solid #c9bec6; border-radius: 50%; background: #fff; color: #51464f; font-size: 25px; line-height: 1; cursor: pointer; }
+.avatar-editor-stage { position: relative; width: min(100%, 350px); margin: 0 auto 20px; overflow: hidden; aspect-ratio: 1; border-radius: 20px; background: #d7cbd4; cursor: grab; touch-action: none; }
+.avatar-editor-stage:active { cursor: grabbing; }
+.avatar-editor-stage:focus-visible { outline: 3px solid #8a7484; outline-offset: 3px; }
+.avatar-editor-stage canvas { display: block; width: 100%; height: 100%; }
+.avatar-editor-mask { position: absolute; inset: 0; background: radial-gradient(circle at center, transparent 49.4%, #211b2399 50%); pointer-events: none; }
+.avatar-editor-mask::after { position: absolute; inset: 0; border: 2px solid #fff; border-radius: 50%; content: ''; box-shadow: 0 0 0 1px #211b2340; }
+.avatar-editor-loading { position: absolute; top: 50%; left: 50%; width: 80%; transform: translate(-50%, -50%); color: #51464f; font-size: 14px; text-align: center; }
+.avatar-editor-zoom { display: grid; grid-template-columns: auto 1fr 42px; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; }
+.avatar-editor-zoom input { width: 100%; accent-color: #51464f; cursor: pointer; }
+.avatar-editor-zoom span { text-align: right; font-variant-numeric: tabular-nums; }
+.avatar-editor-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.avatar-editor-tools button { padding: 7px 0; border: 0; background: none; color: #674d60; font-size: 13px; cursor: pointer; }
+.avatar-editor-tools button:hover:not(:disabled) { text-decoration: underline; }
+.avatar-editor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.avatar-editor-actions button { min-height: 46px; padding: 10px 12px; border: 1px solid #9d8e99; border-radius: 15px; background: transparent; color: #51464f; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
+.avatar-editor-actions button:last-child { border-color: #51464f; background: #51464f; color: #fff; }
+.avatar-editor-actions button:hover:not(:disabled) { transform: translateY(-2px); }
+.avatar-editor-actions button:last-child:hover:not(:disabled) { background: #665663; }
+.avatar-editor-actions button:disabled, .avatar-editor-tools button:disabled { opacity: .5; cursor: wait; }
+@keyframes avatar-editor-enter { from { opacity: 0; } to { opacity: 1; } }
+@keyframes avatar-editor-rise { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
 .profile-signout { display: block; margin: 20px auto 0; padding: 8px 20px; border: 0; background: transparent; color: #7b5866; cursor: pointer; }
 @media (max-width: 600px) {
   .auth-page { padding: 24px 16px; }
@@ -86,7 +117,13 @@
   .auth-input-wrap input { padding-left: 22px; }
   .auth-close { top: 10px; right: 10px; width: 34px; height: 34px; }
   .auth-close svg { width: 17px; height: 17px; }
+  .profile-avatar-row { gap: 12px; }
+  .profile-avatar-preview { width: 64px; height: 64px; flex-basis: 64px; }
+  .profile-avatar-pick { padding: 9px 11px; font-size: 12px; }
+  .avatar-editor { padding: 24px 18px 20px; border-radius: 22px; }
+  .avatar-editor-stage { width: min(100%, 300px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .auth-page, .auth-card, .auth-tabs a, .auth-confirmation, .auth-confirmation-inner .auth-input-wrap, .auth-forgot-panel, .auth-submit, .auth-form .auth-submit span { transition: none; }
+  .avatar-editor-overlay, .avatar-editor { animation: none; }
 }

@@ -75,6 +75,8 @@ body {
   body { min-width: 0; }
 
   .site-content { padding-top: 60px; }
+  .site-content.is-paused,
+  .site-content.is-paused.is-deep-paused { transform: none; }
 }
 
 button,
