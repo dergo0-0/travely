@@ -93,37 +93,42 @@
 
 @media (max-width: 700px) {
   .site-footer {
-    min-height: 290px;
-    padding: 24px 6%;
+    height: 220px;
+    min-height: 0;
+    padding: 16px 6%;
     border-radius: 18px 18px 0 0;
   }
 
   .footer-content {
-    min-height: 240px;
-    grid-template-columns: 1fr 1fr;
-    gap: 25px 12px;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    justify-content: center;
   }
 
   .footer-brand {
-    grid-column: 1 / -1;
-    min-height: 145px;
-    grid-template-columns: 82px minmax(0, 1fr);
-    column-gap: 18px;
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
   }
 
   .liberty-statue {
-    height: 145px;
+    width: auto;
+    height: 128px;
+  }
+
+  .footer-brand .brand {
+    width: 152px;
+    min-height: 24px;
   }
 
   .footer-brand .brand-logo {
     width: 100%;
   }
 
-  .footer-links {
-    gap: 12px;
-  }
-
-  .footer-links a {
-    font-size: 9px;
-  }
+  .footer-brand p,
+  .footer-links { display: none; }
 }
