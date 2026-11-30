@@ -8,7 +8,7 @@ import { curatedLocations } from '../locations/curatedLocations';
 import tokyoHero from './assets/tokyo-hero.webp';
 import './CurationPage.css';
 
-type Props = { query: string; username: string | null; userId: number | null; editPostId?: number };
+type Props = { query: string; date?: string; people?: string; username: string | null; userId: number | null; editPostId?: number };
 
 type CollectionPlace = { key: string; name: string; image: string | null; category: string; place: string; href: string; rating?: string; reviews?: string };
 
@@ -22,6 +22,20 @@ function LocationCarousel({ title, places }: { title: string; places: Collection
     setEdges({ start: element.scrollLeft < 4, end: element.scrollLeft + element.clientWidth >= element.scrollWidth - 4 });
   }
 
+  function move(direction: -1 | 1) {
+    const element = track.current;
+    if (!element) return;
+    const cards = Array.from(element.children) as HTMLElement[];
+    if (cards.length < 2) return;
+    const positions = cards.map((card) => card.offsetLeft - cards[0].offsetLeft);
+    const current = element.scrollLeft;
+    const target = direction > 0
+      ? positions.find((position) => position > current + 2)
+      : positions.slice().reverse().find((position) => position < current - 2);
+    if (target === undefined) return;
+    element.scrollTo({ left: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  }
+
   useEffect(() => {
     updateEdges();
     window.addEventListener('resize', updateEdges);
@@ -30,8 +44,8 @@ function LocationCarousel({ title, places }: { title: string; places: Collection
 
   return <section className="curation-carousel" aria-label={title}>
     <div className="curation-carousel-heading"><h2>{title}</h2><div className="curation-carousel-arrows">
-      <button type="button" aria-label={`Попередні місця: ${title}`} disabled={edges.start} onClick={() => track.current?.scrollBy({ left: -track.current.clientWidth * .8, behavior: 'smooth' })}>←</button>
-      <button type="button" aria-label={`Наступні місця: ${title}`} disabled={edges.end} onClick={() => track.current?.scrollBy({ left: track.current.clientWidth * .8, behavior: 'smooth' })}>→</button>
+      <button type="button" aria-label={`Попереднє місце: ${title}`} disabled={edges.start} onClick={() => move(-1)}>←</button>
+      <button type="button" aria-label={`Наступне місце: ${title}`} disabled={edges.end} onClick={() => move(1)}>→</button>
     </div></div>
     <div className="curation-carousel-track" ref={track} onScroll={updateEdges}>
       {places.map((place) => <a className="curation-place-card" href={place.href} key={place.key}>
@@ -44,12 +58,12 @@ function LocationCarousel({ title, places }: { title: string; places: Collection
   </section>;
 }
 
-export default function CurationPage({ query, username, userId, editPostId }: Props) {
+export default function CurationPage({ query, date = '', people = '', username, userId, editPostId }: Props) {
   const destination = canonicalCity(query || 'Tokyo');
   const isTokyo = /^(токіо|токио|tokyo)$/i.test(destination);
   const [input, setInput] = useState(destination);
-  const [tripDate, setTripDate] = useState('');
-  const [tripPeople, setTripPeople] = useState('');
+  const [tripDate, setTripDate] = useState(date);
+  const [tripPeople, setTripPeople] = useState(people);
   const [locations, setLocations] = useState<Location[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -73,6 +87,7 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
   const openedEditRef = useRef<number | null>(null);
 
   useEffect(() => { setInput(destination); setPlaceSearch(''); }, [destination]);
+  useEffect(() => { setTripDate(date); setTripPeople(people); }, [date, people]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -119,8 +134,8 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
   const visibleFeatured = featured.filter((place) => (!category || place.category === category) && matchesPlace(place));
   const visibleLocations = locations.filter((location) => (!category || location.category === category) && matchesPlace(location));
   const collectionPlaces: CollectionPlace[] = [
-    ...visibleFeatured.map((place) => ({ key: place.slug, name: place.name, image: place.image, category: place.category, place: place.city, href: `#location?curated=${place.slug}`, rating: place.rating, reviews: place.reviews })),
-    ...visibleLocations.map((place) => ({ key: `user-${place.id}`, name: place.name, image: place.image || place.photos?.[0] || null, category: place.category || 'Місця мандрівників', place: [place.city, place.country].filter(Boolean).join(', '), href: `#location?id=${place.id}` })),
+    ...visibleFeatured.map((place) => ({ key: place.slug, name: place.name, image: place.image, category: place.category, place: place.city, href: `#location?curated=${place.slug}&from=collection`, rating: place.rating, reviews: place.reviews })),
+    ...visibleLocations.map((place) => ({ key: `user-${place.id}`, name: place.name, image: place.image || place.photos?.[0] || null, category: place.category || 'Місця мандрівників', place: [place.city, place.country].filter(Boolean).join(', '), href: `#location?id=${place.id}&from=collection` })),
   ];
   const groups = [...new Set(collectionPlaces.map((place) => place.category))]
     .sort((left, right) => (left === 'Культурні об’єкти та пам’ятки' ? -1 : right === 'Культурні об’єкти та пам’ятки' ? 1 : 0))
@@ -140,14 +155,10 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
     event.preventDefault();
     const next = canonicalCity(input);
     if (!next) return;
-    if (tripDate || tripPeople) {
-      const params = new URLSearchParams({ city: next });
-      if (tripDate) params.set('date', tripDate);
-      if (tripPeople) params.set('people', tripPeople);
-      window.location.hash = `#routes?${params}`;
-      return;
-    }
-    const nextHash = `#collection?city=${encodeURIComponent(next)}`;
+    const params = new URLSearchParams({ city: next });
+    if (tripDate) params.set('date', tripDate);
+    if (tripPeople) params.set('people', tripPeople);
+    const nextHash = `#collection?${params}`;
     if (window.location.hash === nextHash) {
       setInput(next);
       return;
@@ -243,12 +254,17 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
           {error && <p className="curation-inline-error" role="status">Користувацькі місця зараз не завантажилися. Спробуйте ще раз пізніше.</p>}
           {!loading && !error && groups.length === 0 && <p className="curation-state" role="status">За цим запитом місць поки немає. Спробуйте іншу назву або додайте локацію.</p>}
         </div>
+        <div className="curation-explore-links">
+          <a className="curation-secondary-button" href={`#locations?city=${encodeURIComponent(destination)}`}>Переглянути всі локації <span aria-hidden="true">↗</span></a>
+          <a className="curation-secondary-button" href={`#routes?${new URLSearchParams({ city: destination, ...(tripDate ? { date: tripDate } : {}), ...(tripPeople ? { people: tripPeople } : {}) })}`}>Переглянути маршрути <span aria-hidden="true">↗</span></a>
+        </div>
 
         <section className="curation-posts" aria-labelledby="curation-posts-title">
           <div className="curation-section-heading">
             <div><p className="eyebrow">ІСТОРІЇ МАНДРІВНИКІВ</p><h2 id="curation-posts-title">Пости про місто «{destination}»</h2></div>
             {username && posts.length === 0 && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}
           </div>
+          <a className="curation-secondary-button curation-all-posts" href={`#posts?city=${encodeURIComponent(destination)}`}>Переглянути всі пости <span aria-hidden="true">↗</span></a>
           {!contentLoading && !contentError && posts.length > 0 && <div className="curation-post-tools"><label className="curation-post-search"><Icon name="location" /><input value={postSearch} onChange={(event) => setPostSearch(event.target.value)} placeholder="Пошук серед постів" aria-label="Пошук серед постів" /></label>{username && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}</div>}
           {contentLoading && <p className="curation-state">Завантажуємо історії…</p>}
           {contentError && <div className="curation-empty-city" role="status"><Icon name="map" /><h3>Розкажіть про своє місто</h3><p>Зараз не вдалося перевірити пости й фото для «{destination}». Коли сервіс відновиться, зареєстровані мандрівники зможуть додавати історії та головне фото.</p>{!username && <a className="curation-primary-button" href="#register">Зареєструватися</a>}</div>}

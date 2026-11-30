@@ -12,12 +12,13 @@ export default function DestinationSearch() {
     const city = String(formData.get('city') ?? '').trim();
     const date = String(formData.get('date') ?? '');
     const people = String(formData.get('people') ?? '');
+    if (!city) { setError('Вкажіть місто або місце для пошуку.'); return; }
     setError('');
     const query = new URLSearchParams();
-    if (city) query.set('city', city);
+    query.set('city', city);
     if (date) query.set('date', date);
     if (people) query.set('people', people);
-    window.location.hash = `routes?${query}`;
+    window.location.hash = `collection?${query}`;
   }
 
   return (

@@ -28,18 +28,22 @@ export default function App() {
   const [displayName, setDisplayName] = useState<string | null>(null);
   const [avatar, setAvatar] = useState<string | null>(null);
   const [userId, setUserId] = useState<number | null>(null);
+  const [collectionSearch, setCollectionSearch] = useState(() => window.sessionStorage.getItem('travely.collectionSearch') ?? '');
   const [isDeepPaused, setIsDeepPaused] = useState(false);
   const previousPageHash = useRef('#home');
   const isAuthOpen = isAuthRoute(route);
   const backgroundRoute = isAuthOpen ? previousPageHash.current : route;
   const isCollection = backgroundRoute.startsWith('#collection');
   const isPost = backgroundRoute.startsWith('#post?');
-  const isLocationDirectory = backgroundRoute === '#locations';
-  const isPosts = backgroundRoute === '#posts';
+  const isLocationDirectory = backgroundRoute === '#locations' || backgroundRoute.startsWith('#locations?');
+  const isPosts = backgroundRoute === '#posts' || backgroundRoute.startsWith('#posts?');
   const isRoutes = backgroundRoute === '#routes' || backgroundRoute.startsWith('#routes?');
   const isRoute = backgroundRoute === '#route/new' || backgroundRoute.startsWith('#route?');
   const isProfile = backgroundRoute.startsWith('#profile?');
   const routeParams = new URLSearchParams(backgroundRoute.split('?')[1] ?? '');
+  const savedCollectionParams = new URLSearchParams(collectionSearch);
+  const savedCity = savedCollectionParams.get('city') ?? '';
+  const collectionHref = savedCity ? `#collection?${collectionSearch}` : '';
   const routeId = Number(isRoute ? routeParams.get('id') : 0);
   const profileUser = isProfile ? Number(routeParams.get('user')) : 0;
   const isLocation = backgroundRoute === '#location/new' || backgroundRoute.startsWith('#location?');
@@ -85,6 +89,19 @@ export default function App() {
   }, [isAuthOpen, route]);
 
   useEffect(() => {
+    if (!isCollection || !collectionQuery) return;
+    const params = new URLSearchParams();
+    params.set('city', collectionQuery);
+    const date = routeParams.get('date');
+    const people = routeParams.get('people');
+    if (date) params.set('date', date);
+    if (people) params.set('people', people);
+    const next = params.toString();
+    window.sessionStorage.setItem('travely.collectionSearch', next);
+    setCollectionSearch(next);
+  }, [backgroundRoute, isCollection, collectionQuery]);
+
+  useEffect(() => {
     if (isCollection || isPost || isLocationDirectory || isLocation || isPosts || isRoutes || isRoute || isProfile) window.scrollTo({ top: 0, behavior: 'instant' });
   }, [backgroundRoute, isCollection, isPost, isLocationDirectory, isLocation, isPosts, isRoutes, isRoute, isProfile]);
 
@@ -99,9 +116,9 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader username={username ? displayName || 'Мандрівник' : null} avatar={avatar} isPaused={isAuthOpen} />
+      <SiteHeader username={username ? displayName || 'Мандрівник' : null} avatar={avatar} isPaused={isAuthOpen} collectionSearch={collectionSearch} currentRoute={backgroundRoute.split('?')[0]} />
       <div className={`site-content${isAuthOpen ? ' is-paused' : ''}${isAuthOpen && isDeepPaused ? ' is-deep-paused' : ''}`} aria-hidden={isAuthOpen}>
-        {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} userId={userId} /> : isPosts ? <PostsPage username={username} /> : isProfile ? <ProfilePage user={profileUser} currentUserId={userId} /> : isRoutes || isRoute ? <RoutesPage id={Number.isInteger(routeId) && routeId > 0 ? routeId : undefined} create={backgroundRoute === '#route/new'} username={username} city={routeParams.get('city') ?? ''} date={routeParams.get('date') ?? ''} people={Number(routeParams.get('people')) || 0} /> : isLocationDirectory ? <LocationDirectory username={username} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} curatedSlug={curatedSlug} username={username} /> : isCollection ? <CurationPage query={collectionQuery} username={username} userId={userId} editPostId={collectionEditPostId} /> : (
+        {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} userId={userId} /> : isPosts ? <PostsPage username={username} city={routeParams.get('city') ?? ''} /> : isProfile ? <ProfilePage user={profileUser} currentUserId={userId} /> : isRoutes || isRoute ? <RoutesPage id={Number.isInteger(routeId) && routeId > 0 ? routeId : undefined} create={backgroundRoute === '#route/new'} username={username} city={routeParams.get('city') ?? ''} date={routeParams.get('date') ?? ''} people={Number(routeParams.get('people')) || 0} /> : isLocationDirectory ? <LocationDirectory username={username} city={routeParams.get('city') ?? ''} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} curatedSlug={curatedSlug} username={username} collectionHref={locationParams?.get('from') === 'collection' ? collectionHref : ''} /> : isCollection ? <CurationPage query={collectionQuery} date={routeParams.get('date') ?? ''} people={routeParams.get('people') ?? ''} username={username} userId={userId} editPostId={collectionEditPostId} /> : (
           <main id="home">
             <Hero />
             <DestinationSearch />

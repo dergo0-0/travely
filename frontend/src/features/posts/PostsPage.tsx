@@ -3,11 +3,11 @@ import { getCityPosts, saveCityPost, type CityPost } from '../../shared/api/city
 import { canonicalCity } from '../../shared/city';
 import './PostsPage.css';
 
-type Props = { username: string | null };
+type Props = { username: string | null; city?: string };
 
-export default function PostsPage({ username }: Props) {
+export default function PostsPage({ username, city: selectedCity = '' }: Props) {
   const [posts, setPosts] = useState<CityPost[]>([]);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(selectedCity);
   const [filter, setFilter] = useState<'all' | 'new'>('all');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -19,6 +19,8 @@ export default function PostsPage({ username }: Props) {
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => { setQuery(selectedCity); setCity(selectedCity); }, [selectedCity]);
 
   useEffect(() => {
     const controller = new AbortController();

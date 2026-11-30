@@ -2,13 +2,15 @@ import { useEffect, useState } from 'react';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import './LocationDirectory.css';
 
-type Props = { username: string | null };
+type Props = { username: string | null; city?: string };
 
-export default function LocationDirectory({ username }: Props) {
-  const [query, setQuery] = useState('');
+export default function LocationDirectory({ username, city = '' }: Props) {
+  const [query, setQuery] = useState(city);
   const [locations, setLocations] = useState<Location[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  useEffect(() => { setQuery(city); }, [city]);
 
   useEffect(() => {
     const controller = new AbortController();

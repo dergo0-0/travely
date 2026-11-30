@@ -101,7 +101,7 @@
 .avatar-editor-tools button { padding: 7px 0; border: 0; background: none; color: #674d60; font-size: 13px; cursor: pointer; }
 .avatar-editor-tools button:hover:not(:disabled) { text-decoration: underline; }
 .avatar-editor-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
-.avatar-editor-actions button { min-height: 46px; padding: 10px 12px; border: 1px solid #9d8e99; border-radius: 15px; background: transparent; color: #51464f; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
+.avatar-editor-actions button { min-height: 46px; padding: 10px 16px; border: 1px solid #9d8e99; border-radius: 999px; background: transparent; color: #51464f; font-size: 13px; font-weight: 700; cursor: pointer; transition: transform .2s ease, background-color .2s ease; }
 .avatar-editor-actions button:last-child { border-color: #51464f; background: #51464f; color: #fff; }
 .avatar-editor-actions button:hover:not(:disabled) { transform: translateY(-2px); }
 .avatar-editor-actions button:last-child:hover:not(:disabled) { background: #665663; }

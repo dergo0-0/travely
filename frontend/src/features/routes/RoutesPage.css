@@ -3,7 +3,7 @@
 .routes-heading { margin-bottom: 42px; }
 .routes-heading h1, .route-detail h1 { margin: 8px 0 16px; font-size: clamp(40px, 5vw, 72px); line-height: 1.08; font-weight: 500; }
 .routes-heading > p:not(.eyebrow) { max-width: 650px; line-height: 1.7; }
-.route-primary { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; margin-top: 12px; padding: 14px 28px; border: 0; border-radius: 18px; background: #51464f; color: #fff; text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
+.route-primary { display: inline-flex; justify-content: center; align-items: center; min-height: 52px; margin-top: 12px; padding: 14px 28px; border: 0; border-radius: 999px; background: #51464f; color: #fff; text-decoration: none; cursor: pointer; transition: transform .2s, box-shadow .2s, background .2s; }
 .route-primary:hover { transform: translateY(-2px); background: #685767; box-shadow: 0 10px 24px #51464f30; }
 .route-primary:disabled { opacity: .6; cursor: wait; }
 .routes-filters, .route-form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
@@ -23,7 +23,8 @@
 .route-point-label { border: 0; background: transparent; box-shadow: none; color: #fff; font-weight: 800; font-size: 12px; }
 .route-point-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 .route-point-actions select { max-width: 350px; }
-.route-point-actions button { padding: 10px 16px; border: 1px solid #c9c0c6; border-radius: 14px; background: #fff; color: #51464f; cursor: pointer; }
+.route-point-actions button { padding: 10px 16px; border: 1px solid #c9c0c6; border-radius: 999px; background: #fff; color: #51464f; cursor: pointer; transition: color .2s, background-color .2s; }
+.route-point-actions button:hover:not(:disabled) { color: #fff; background: var(--plum); }
 .route-point-count { margin: -12px 0 0; font-size: 13px; }
 .route-error { color: #a53d4a; }
 .routes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
@@ -43,6 +44,7 @@
 .route-description { max-width: 800px; white-space: pre-wrap; line-height: 1.8; }
 .route-detail .route-map { margin: 32px 0; }
 .route-rating { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 20px 0; border-top: 1px solid #e5dce1; }
-.route-rating button { padding: 3px; border: 0; background: transparent; color: #9c6684; font-size: 28px; cursor: pointer; }
+.route-rating button { padding: 3px; border: 0; border-radius: 50%; background: transparent; color: #9c6684; font-size: 28px; cursor: pointer; transition: color .2s, transform .2s; }
+.route-rating button:hover:not(:disabled) { color: var(--plum); transform: scale(1.15); }
 @media(max-width:850px) { .routes-grid { grid-template-columns: repeat(2,1fr); } }
 @media(max-width:600px) { .routes-page { padding: 34px 16px 70px; } .routes-filters, .route-form-grid, .routes-grid { grid-template-columns: 1fr; } .route-form, .route-detail { padding: 20px; } .route-map { height: 320px; } .route-card-art { height: 160px; } }

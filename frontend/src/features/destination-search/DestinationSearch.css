@@ -71,7 +71,7 @@
   align-items: center;
   gap: 10px;
   border: 1px solid rgb(255 255 255 / 38%);
-  border-radius: 16px;
+  border-radius: 999px;
   color: white;
   background: rgb(255 255 255 / 14%);
   backdrop-filter: blur(8px);
@@ -121,7 +121,7 @@
 .search-form button {
   min-width: 150px;
   border: 0;
-  border-radius: 16px;
+  border-radius: 999px;
   color: white;
   background: var(--plum);
   font-family: var(--font-body);

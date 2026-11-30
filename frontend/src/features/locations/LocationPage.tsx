@@ -5,13 +5,13 @@ import RouteMap from '../routes/RouteMap';
 import { getCuratedLocation } from './curatedLocations';
 import './LocationPage.css';
 
-type Props = { id?: number; curatedSlug?: string; username: string | null };
+type Props = { id?: number; curatedSlug?: string; username: string | null; collectionHref?: string };
 
 const emptyForm = {
   name: '', country: '', city: '', category: '', address: '', description: '', latitude: '', longitude: '',
 };
 
-export default function LocationPage({ id, curatedSlug, username }: Props) {
+export default function LocationPage({ id, curatedSlug, username, collectionHref }: Props) {
   const [location, setLocation] = useState<LocationDetail | null>(null);
   const [loading, setLoading] = useState(Boolean(id));
   const [loadError, setLoadError] = useState('');
@@ -22,9 +22,12 @@ export default function LocationPage({ id, curatedSlug, username }: Props) {
   const [previews, setPreviews] = useState<string[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<'description' | 'information' | 'location'>('description');
   const curated = curatedSlug ? getCuratedLocation(curatedSlug) : undefined;
   const place = curated ?? location;
   const photos = place ? [place.image, ...(place.photos || [])].filter((image): image is string => Boolean(image)) : [];
+
+  useEffect(() => { setActiveTab('description'); }, [id, curatedSlug]);
 
   useEffect(() => {
     if (!id) return;
@@ -91,9 +94,9 @@ export default function LocationPage({ id, curatedSlug, username }: Props) {
     }
   }
 
-  const backHref = place?.city
+  const backHref = collectionHref || (place?.city
     ? `#collection?city=${encodeURIComponent(place.city)}`
-    : '#locations';
+    : '#locations');
 
   if (!id && !curatedSlug) {
     return <main className="location-page">
@@ -128,10 +131,14 @@ export default function LocationPage({ id, curatedSlug, username }: Props) {
         <button className="location-gallery-main" type="button" onClick={() => setLightboxOpen(true)} aria-label="Переглянути фото у повному розмірі"><img src={photos[galleryIndex]} alt={`${place.name}, фото ${galleryIndex + 1}`} /></button>
         {photos.length > 1 && <div className="location-gallery-thumbs">{photos.map((photo, index) => index === galleryIndex ? null : <button type="button" key={`${photo}-${index}`} onClick={() => setGalleryIndex(index)} aria-label={`Показати фото ${index + 1}`}><img src={photo} alt="" /></button>)}</div>}
       </div> : <div className="location-gallery-placeholder"><Icon name="map" /><span>Фото місця поки не додано</span></div>}
-      <nav className="location-detail-tabs" aria-label="Розділи локації"><a href="#location-description">Опис</a><a href="#location-information">Інформація</a>{place.latitude != null && place.longitude != null && <a href="#location-map">Розташування</a>}</nav>
-      <section className="location-detail-intro" id="location-description"><span className="eyebrow">ПРО МІСЦЕ</span>{place.address && <p className="location-detail-address"><Icon name="location" />{place.address}</p>}{place.description ? place.description.split(/\n\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>Автор поки не додав опис. Можливо, це місце надихне вас на власну історію.</p>}</section>
-      <section className="location-detail-info" id="location-information"><div><h2>Особливості</h2><p>{place.category || 'Цікаве місце'}</p><p>{[place.city, place.country].filter(Boolean).join(', ')}</p></div><div><h2>Інформація</h2>{place.address && <p>Адреса: {place.address}</p>}{'submitted_by' in place && place.submitted_by && <p>Додав(-ла): {place.submitted_by}</p>}{curated && <p>Години роботи й умови відвідування перевіряйте перед поїздкою.</p>}</div></section>
-      {place.latitude != null && place.longitude != null && <section className="location-map-preview" id="location-map"><h2>На мапі</h2><RouteMap points={[{ lat: place.latitude, lng: place.longitude }]} /></section>}
+      <div className="location-detail-tabs" role="tablist" aria-label="Розділи локації">
+        <button id="location-tab-description" type="button" role="tab" aria-selected={activeTab === 'description'} aria-controls="location-description" onClick={() => setActiveTab('description')}>Опис</button>
+        <button id="location-tab-information" type="button" role="tab" aria-selected={activeTab === 'information'} aria-controls="location-information" onClick={() => setActiveTab('information')}>Інформація</button>
+        <button id="location-tab-location" type="button" role="tab" aria-selected={activeTab === 'location'} aria-controls="location-map" onClick={() => setActiveTab('location')}>Розташування</button>
+      </div>
+      {activeTab === 'description' && <section className="location-detail-intro location-tab-panel" id="location-description" role="tabpanel" aria-labelledby="location-tab-description"><span className="eyebrow">ПРО МІСЦЕ</span>{place.address && <p className="location-detail-address"><Icon name="location" />{place.address}</p>}{place.description ? place.description.split(/\n\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>) : <p>Автор поки не додав опис. Можливо, це місце надихне вас на власну історію.</p>}</section>}
+      {activeTab === 'information' && <section className="location-detail-info location-tab-panel" id="location-information" role="tabpanel" aria-labelledby="location-tab-information"><div><h2>Особливості</h2><p>{place.category || 'Цікаве місце'}</p><p>{[place.city, place.country].filter(Boolean).join(', ')}</p></div><div><h2>Інформація</h2>{place.address && <p>Адреса: {place.address}</p>}{'submitted_by' in place && place.submitted_by && <p>Додав(-ла): {place.submitted_by}</p>}{curated && <p>Години роботи й умови відвідування перевіряйте перед поїздкою.</p>}</div></section>}
+      {activeTab === 'location' && <section className="location-map-preview location-tab-panel" id="location-map" role="tabpanel" aria-labelledby="location-tab-location"><h2>На мапі</h2>{place.latitude != null && place.longitude != null ? <RouteMap points={[{ lat: place.latitude, lng: place.longitude }]} /> : <p className="location-map-empty">{place.address || 'Точне розташування цієї локації ще не додано.'}</p>}</section>}
       {curated?.slug === 'tokyo-disneyland' && <details className="location-photo-credits"><summary>Джерела фото</summary><a href="https://commons.wikimedia.org/wiki/File:Cinderella_Castle_at_the_Tokyo_Disneyland_Resort.jpg" target="_blank" rel="noreferrer">PublicDomainFan08 · CC0</a><a href="https://commons.wikimedia.org/wiki/File:Tokyo_Disneylands_cinderella_castle.jpg" target="_blank" rel="noreferrer">ELLusKa 86 · Public domain</a><a href="https://commons.wikimedia.org/wiki/File:Cinderella_Castle,_Tokyo_Disney_Resort_in_Japan.jpg" target="_blank" rel="noreferrer">Speedway · Public domain</a><a href="https://commons.wikimedia.org/wiki/File:A14_Tokyo_Disneyland.jpg" target="_blank" rel="noreferrer">Øyvind Holmstad · CC BY-SA 4.0</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">Умови ліцензії CC BY-SA 4.0</a></details>}
     </article>}
     {lightboxOpen && photos.length > 0 && <div className="location-lightbox" role="dialog" aria-modal="true" aria-label={`Фото локації ${place?.name}`} onClick={() => setLightboxOpen(false)}><button className="location-lightbox-close" type="button" onClick={() => setLightboxOpen(false)} aria-label="Закрити галерею">×</button><button className="location-lightbox-arrow" type="button" onClick={(event) => { event.stopPropagation(); setGalleryIndex((index) => (index - 1 + photos.length) % photos.length); }} aria-label="Попереднє фото">←</button><img src={photos[galleryIndex]} alt={`${place?.name}, фото ${galleryIndex + 1} із ${photos.length}`} onClick={(event) => event.stopPropagation()} /><button className="location-lightbox-arrow" type="button" onClick={(event) => { event.stopPropagation(); setGalleryIndex((index) => (index + 1) % photos.length); }} aria-label="Наступне фото">→</button><span>{galleryIndex + 1} / {photos.length}</span></div>}

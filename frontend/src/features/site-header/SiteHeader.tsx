@@ -2,17 +2,20 @@ import { useState } from 'react';
 import BrandLogo from '../../shared/ui/BrandLogo';
 import './SiteHeader.css';
 
-const navigationLinks = [
-  { href: '#home', label: 'Головна' },
-  { href: '#routes', label: 'Маршрути' },
-  { href: '#locations', label: 'Локації' },
-  { href: '#posts', label: 'Пости' },
-];
+type SiteHeaderProps = { username: string | null; avatar: string | null; isPaused: boolean; collectionSearch: string; currentRoute: string };
 
-type SiteHeaderProps = { username: string | null; avatar: string | null; isPaused: boolean };
-
-export default function SiteHeader({ username, avatar, isPaused }: SiteHeaderProps) {
+export default function SiteHeader({ username, avatar, isPaused, collectionSearch, currentRoute }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const params = new URLSearchParams(collectionSearch);
+  const city = params.get('city') ?? '';
+  const cityQuery = city ? `?city=${encodeURIComponent(city)}` : '';
+  const navigationLinks = [
+    { href: '#home', label: 'Головна' },
+    ...(city ? [{ href: `#collection?${collectionSearch}`, label: 'Підбірка', isCollection: true }] : []),
+    { href: city ? `#routes?${collectionSearch}` : '#routes', label: 'Маршрути' },
+    { href: `#locations${cityQuery}`, label: 'Локації' },
+    { href: `#posts${cityQuery}`, label: 'Пости' },
+  ];
   return (
     <header className={`site-header${isPaused ? ' is-paused' : ''}`} aria-hidden={isPaused} inert={isPaused}>
       <a className="brand" href="#home" aria-label="TRAVELY — на головну">
@@ -22,8 +25,8 @@ export default function SiteHeader({ username, avatar, isPaused }: SiteHeaderPro
         {username ? avatar ? <img src={avatar} alt="" /> : <span aria-hidden="true">{username.slice(0, 1).toLocaleUpperCase('uk')}</span> : <span className="menu-icon" aria-hidden="true"><span /><span /><span /></span>}
       </button>
       <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} id="main-navigation" aria-label="Головна навігація">
-        {navigationLinks.map(({ href, label }) => (
-          <a key={href} href={href} onClick={() => setMenuOpen(false)}>
+        {navigationLinks.map(({ href, label, isCollection }) => (
+          <a key={label} className={isCollection ? 'collection-nav-link' : undefined} href={href} aria-current={currentRoute === href.split('?')[0] ? 'page' : undefined} onClick={() => setMenuOpen(false)}>
             {label}
           </a>
         ))}

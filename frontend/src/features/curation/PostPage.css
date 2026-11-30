@@ -23,7 +23,8 @@
 .post-comment p { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; }
 .post-comment a { color: #51464f; font-weight: 700; }
 .post-comment small { color: #867b83; }
-.post-comment button, .post-comments form button { margin-top: 12px; padding: 9px 17px; border: 0; border-radius: 12px; background: #51464f; color: #fff; cursor: pointer; }
+.post-comment button, .post-comments form button { margin-top: 12px; padding: 9px 17px; border: 0; border-radius: 999px; background: #51464f; color: #fff; cursor: pointer; transition: background-color 180ms ease; }
+.post-comments form button:hover { background: #6a5966; }
 .post-comment button { background: transparent; color: #745d6d; padding-left: 0; }
 .post-comments form { display: grid; gap: 10px; margin-top: 25px; }
 .post-comments textarea { width: 100%; padding: 15px; border: 1px solid #c4b9c1; border-radius: 16px; resize: vertical; }
