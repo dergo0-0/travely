@@ -1,6 +1,7 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
 import { createLocation, getLocation, type LocationDetail } from '../../shared/api/locationDetails';
+import { searchAddress, type AddressMatch } from '../../shared/api/geocoding';
 import RouteMap from '../routes/RouteMap';
 import { getCuratedLocation } from './curatedLocations';
 import './LocationPage.css';
@@ -8,7 +9,7 @@ import './LocationPage.css';
 type Props = { id?: number; curatedSlug?: string; username: string | null; collectionHref?: string };
 
 const emptyForm = {
-  name: '', country: '', city: '', category: '', address: '', description: '', latitude: '', longitude: '',
+  name: '', country: '', city: '', category: '', address: '', description: '',
 };
 
 export default function LocationPage({ id, curatedSlug, username, collectionHref }: Props) {
@@ -19,6 +20,12 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [images, setImages] = useState<File[]>([]);
+  const [addressMatches, setAddressMatches] = useState<AddressMatch[]>([]);
+  const [mapPoint, setMapPoint] = useState<{ lat: number; lng: number } | null>(null);
+  const [selectedMatch, setSelectedMatch] = useState<number | null>(null);
+  const [geocoding, setGeocoding] = useState(false);
+  const [geocodeError, setGeocodeError] = useState('');
+  const lookupController = useRef<AbortController | null>(null);
   const [previews, setPreviews] = useState<string[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -53,6 +60,41 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
   }, [images]);
 
+  useEffect(() => () => lookupController.current?.abort(), []);
+
+  async function handleAddressLookup() {
+    lookupController.current?.abort();
+    const controller = new AbortController();
+    lookupController.current = controller;
+    setGeocoding(true);
+    setGeocodeError('');
+    setAddressMatches([]);
+    setMapPoint(null);
+    setSelectedMatch(null);
+    try {
+      const matches = await searchAddress(form.address.trim(), form.city.trim(), form.country.trim(), controller.signal);
+      if (controller.signal.aborted) return;
+      setAddressMatches(matches);
+      if (matches.length) { setMapPoint({ lat: matches[0].lat, lng: matches[0].lng }); setSelectedMatch(0); }
+      else setGeocodeError('Адресу не знайдено. Уточніть назву вулиці й номер будинку.');
+    } catch (cause) {
+      if (controller.signal.aborted) return;
+      setGeocodeError(cause instanceof Error ? cause.message : 'Не вдалося знайти адресу.');
+    } finally {
+      if (!controller.signal.aborted) setGeocoding(false);
+    }
+  }
+
+  function updateAddressField(field: 'address' | 'city' | 'country', value: string) {
+    lookupController.current?.abort();
+    setGeocoding(false);
+    setGeocodeError('');
+    setAddressMatches([]);
+    setMapPoint(null);
+    setSelectedMatch(null);
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
   useEffect(() => {
     if (!lightboxOpen) return;
     function onKeyDown(event: KeyboardEvent) {
@@ -66,15 +108,10 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
 
   async function handleCreate(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (saving) return;
+    if (saving || geocoding) return;
     setSaving(true);
     setSaveError('');
     try {
-      const latitude = form.latitude.trim();
-      const longitude = form.longitude.trim();
-      if (Boolean(latitude) !== Boolean(longitude)) {
-        throw new Error('Вкажіть обидві координати або залиште обидва поля порожніми.');
-      }
       if (images.length > 8) throw new Error('Можна додати до 8 фото.');
       if (images.some((image) => image.size > 8 * 1024 * 1024)) throw new Error('Кожне фото має бути не більше 8 МБ.');
       const created = await createLocation({
@@ -84,7 +121,7 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
         category: form.category.trim(),
         address: form.address.trim(),
         description: form.description.trim(),
-        ...(latitude && longitude ? { latitude: Number(latitude), longitude: Number(longitude) } : {}),
+        ...(mapPoint ? { latitude: mapPoint.lat, longitude: mapPoint.lng } : {}),
       }, images);
       window.location.hash = `#location?id=${created.id}`;
     } catch (cause) {
@@ -105,18 +142,21 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
       {!username ? <section className="location-auth-prompt"><Icon name="location" /><h2>Увійдіть, щоб додати місце</h2><p>Після реєстрації ви зможете додавати свої локації та ділитися порадами.</p><a className="location-primary-button" href="#register">Зареєструватися</a><a className="location-text-link" href="#login">У мене вже є профіль</a></section> :
         <form className="location-create-form" onSubmit={handleCreate}>
           <div className="location-form-grid">
-            <label>Назва місця <span aria-hidden="true">*</span><input autoComplete="off" maxLength={100} required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Наприклад, Софійський собор" /></label>
-            <label>Країна <span aria-hidden="true">*</span><input autoComplete="country-name" maxLength={100} required value={form.country} onChange={(event) => setForm({ ...form, country: event.target.value })} placeholder="Україна" /></label>
-            <label>Місто <span aria-hidden="true">*</span><input autoComplete="address-level2" maxLength={100} required value={form.city} onChange={(event) => setForm({ ...form, city: event.target.value })} placeholder="Київ" /></label>
+            <label><span className="location-field-title">Назва місця <span className="location-required" aria-hidden="true">*</span></span><input autoComplete="off" maxLength={100} required value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} placeholder="Наприклад, Софійський собор" /></label>
+            <label><span className="location-field-title">Країна <span className="location-required" aria-hidden="true">*</span></span><input autoComplete="country-name" maxLength={100} required value={form.country} onChange={(event) => updateAddressField('country', event.target.value)} placeholder="Україна" /></label>
+            <label><span className="location-field-title">Місто <span className="location-required" aria-hidden="true">*</span></span><input autoComplete="address-level2" maxLength={100} required value={form.city} onChange={(event) => updateAddressField('city', event.target.value)} placeholder="Київ" /></label>
             <label>Категорія<input maxLength={100} value={form.category} onChange={(event) => setForm({ ...form, category: event.target.value })} placeholder="Пам’ятка, парк, музей…" /></label>
-            <label className="location-form-wide">Адреса<input autoComplete="street-address" maxLength={200} value={form.address} onChange={(event) => setForm({ ...form, address: event.target.value })} placeholder="Вулиця й номер будинку (необов’язково)" /></label>
+            <div className="location-form-wide location-address-block"><label htmlFor="location-exact-address">Точна адреса<input id="location-exact-address" autoComplete="street-address" maxLength={200} value={form.address} onChange={(event) => updateAddressField('address', event.target.value)} onBlur={(event) => { if (event.relatedTarget?.id !== 'location-address-search' && form.address.trim().length >= 5 && form.city.trim() && form.country.trim() && !mapPoint && !geocoding) void handleAddressLookup(); }} onKeyDown={(event) => { if (event.key === 'Enter') { event.preventDefault(); if (form.address.trim().length >= 5 && form.city.trim() && form.country.trim() && !geocoding) void handleAddressLookup(); } }} placeholder="Вулиця й номер будинку" /></label><button id="location-address-search" type="button" className="location-address-search" disabled={geocoding || form.address.trim().length < 5 || !form.city.trim() || !form.country.trim()} onClick={() => void handleAddressLookup()}>{geocoding ? 'Шукаємо…' : 'Показати на мапі'}</button><small className="location-address-source">Пошук адреси через OpenStreetMap після завершення введення.</small></div>
+            {(geocodeError || mapPoint) && <div className="location-form-wide location-address-results" aria-live="polite">
+              {geocodeError && <p className="location-address-error" role="status">{geocodeError}</p>}
+              {mapPoint && <><p className="location-address-hint">Оберіть відповідну адресу або натисніть на мапу, щоб уточнити точку.</p><div className="location-address-matches" aria-label="Знайдені адреси">{addressMatches.map((match, index) => <button type="button" key={`${match.lat}-${match.lng}-${index}`} aria-pressed={selectedMatch === index} onClick={() => { setSelectedMatch(index); setMapPoint({ lat: match.lat, lng: match.lng }); }}>{match.label}</button>)}</div><div className="location-address-map"><RouteMap points={[mapPoint]} center={mapPoint} onAdd={(point) => { setMapPoint(point); setSelectedMatch(null); }} ariaLabel="Мапа для уточнення локації" /></div><small>Дані мапи: OpenStreetMap</small></>}
+            </div>}
             <label className="location-form-wide">Чим цікаве це місце?<textarea rows={5} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} placeholder="Поділіться враженням або порадою для відвідувачів" /></label>
           </div>
-          <details className="location-coordinate-fields"><summary>Додати координати <span>необов’язково</span></summary><p>Якщо знаєте точне розташування, вкажіть широту й довготу разом.</p><div className="location-form-grid"><label>Широта<input type="number" inputMode="decimal" min={-90} max={90} step="any" value={form.latitude} onChange={(event) => setForm({ ...form, latitude: event.target.value })} placeholder="50.4501" /></label><label>Довгота<input type="number" inputMode="decimal" min={-180} max={180} step="any" value={form.longitude} onChange={(event) => setForm({ ...form, longitude: event.target.value })} placeholder="30.5234" /></label></div></details>
           <div className="location-photo-field"><span>Фото місця (до 8, за бажанням)</span><label className="location-photo-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={(event) => { setImages(Array.from(event.target.files ?? [])); event.target.value = ''; }} /><span>＋ Обрати фото</span></label><small>JPG, PNG, WebP або GIF · до 8 МБ кожне</small></div>
           {previews.length > 0 && <div className="location-upload-previews" aria-label="Обрані фото">{previews.map((url, index) => <div key={url}><img src={url} alt={`Фото ${index + 1}: ${images[index].name}`} /><button type="button" aria-label={`Прибрати фото ${images[index].name}`} onClick={() => setImages((current) => current.filter((_, itemIndex) => itemIndex !== index))}>×</button></div>)}</div>}
           {saveError && <p className="location-form-error" role="alert">{saveError}</p>}
-          <div className="location-form-actions"><button className="location-primary-button" type="submit" disabled={saving}>{saving ? 'Додаємо…' : 'Додати локацію'}</button><a className="location-text-link" href="#locations">Скасувати</a></div>
+          <div className="location-form-actions"><button className="location-primary-button" type="submit" disabled={saving || geocoding}>{geocoding ? 'Уточнюємо адресу…' : saving ? 'Додаємо…' : 'Додати локацію'}</button><a className="location-text-link" href="#locations">Скасувати</a></div>
         </form>}
     </main>;
   }

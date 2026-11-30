@@ -3,7 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { RoutePoint } from '../../shared/api/routes';
 
-export default function RouteMap({ points, onAdd, center }: { points: RoutePoint[]; onAdd?: (point: RoutePoint) => void; center?: RoutePoint }) {
+export default function RouteMap({ points, onAdd, center, ariaLabel }: { points: RoutePoint[]; onAdd?: (point: RoutePoint) => void; center?: RoutePoint; ariaLabel?: string }) {
   const element = useRef<HTMLDivElement>(null);
   const onAddRef = useRef(onAdd);
   onAddRef.current = onAdd;
@@ -19,5 +19,5 @@ export default function RouteMap({ points, onAdd, center }: { points: RoutePoint
     window.setTimeout(() => map.invalidateSize(), 80);
     return () => { map.remove(); };
   }, [points, center?.lat, center?.lng]);
-  return <div className="route-map" ref={element} role="img" aria-label={onAdd ? 'Мапа для вибору точок маршруту' : 'Мапа маршруту'} />;
+  return <div className="route-map" ref={element} role="img" aria-label={ariaLabel || (onAdd ? 'Мапа для вибору точок маршруту' : 'Мапа маршруту')} />;
 }
