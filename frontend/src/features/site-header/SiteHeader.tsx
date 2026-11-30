@@ -9,22 +9,30 @@ const navigationLinks = [
   { href: '#posts', label: 'Пости' },
 ];
 
-type SiteHeaderProps = { username: string | null; isPaused: boolean };
+type SiteHeaderProps = { username: string | null; avatar: string | null; isPaused: boolean };
 
-export default function SiteHeader({ username, isPaused }: SiteHeaderProps) {
+export default function SiteHeader({ username, avatar, isPaused }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   return (
     <header className={`site-header${isPaused ? ' is-paused' : ''}`} aria-hidden={isPaused} inert={isPaused}>
       <a className="brand" href="#home" aria-label="TRAVELY — на головну">
         <BrandLogo className="brand-logo" />
       </a>
-      <button className="mobile-menu-toggle" type="button" aria-label="Відкрити навігацію" aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>☰</button>
+      <button className={`mobile-menu-toggle${username ? ' has-account' : ''}`} type="button" aria-label={username ? 'Відкрити меню профілю' : 'Відкрити навігацію'} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen((open) => !open)}>
+        {username ? avatar ? <img src={avatar} alt="" /> : <span aria-hidden="true">{username.slice(0, 1).toLocaleUpperCase('uk')}</span> : <span aria-hidden="true">☰</span>}
+      </button>
       <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} id="main-navigation" aria-label="Головна навігація">
         {navigationLinks.map(({ href, label }) => (
           <a key={href} href={href} onClick={() => setMenuOpen(false)}>
             {label}
           </a>
         ))}
+        <div className="mobile-menu-account">
+          {username ? <a href="#account" onClick={() => setMenuOpen(false)}>Мій профіль <span>{username}</span></a> : <>
+            <a href="#login" onClick={() => setMenuOpen(false)}>Увійти</a>
+            <a className="mobile-menu-register" href="#register" onClick={() => setMenuOpen(false)}>Зареєструватися</a>
+          </>}
+        </div>
       </nav>
       <div className="header-actions">
         {username ? <a className="header-login" href="#account" aria-label={`Профіль: ${username}`}>Профіль</a> : <>

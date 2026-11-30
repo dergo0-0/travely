@@ -2,7 +2,7 @@
   position: fixed;
   top: 0;
   left: 50%;
-  z-index: 5;
+  z-index: 1000;
   isolation: isolate;
   display: flex;
   width: min(var(--content-width), 80%);
@@ -51,6 +51,7 @@
   gap: clamp(12px, 2.5vw, 36px);
 }
 .mobile-menu-toggle { display: none; }
+.mobile-menu-account { display: none; }
 
 .main-nav a,
 .header-actions a {
@@ -103,6 +104,7 @@
   .main-nav {
     display: none;
     position: absolute;
+    z-index: 2;
     top: 60px;
     left: 0;
     right: 0;
@@ -115,19 +117,24 @@
   }
   .main-nav.is-open { display: flex; animation: gentle-arrive .25s ease both; }
   .main-nav a { padding: 11px 8px; font-size: 14px; }
-  .mobile-menu-toggle { display: grid; width: 36px; height: 36px; place-items: center; margin-left: auto; border: 1px solid #b5aab3; border-radius: 12px; background: transparent; color: #51464f; cursor: pointer; }
+  .mobile-menu-toggle { display: grid; width: 42px; height: 42px; padding: 0; place-items: center; margin-left: auto; overflow: hidden; border: 1px solid #b5aab3; border-radius: 14px; background: transparent; color: #51464f; font-size: 20px; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease; }
+  .mobile-menu-toggle:active { transform: scale(.94); }
+  .mobile-menu-toggle.has-account { border-radius: 50%; background: #d7cbd4; font-size: 18px; font-weight: 700; }
+  .mobile-menu-toggle img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .mobile-menu-account { display: grid; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: 1px solid #d9cfd6; }
+  .mobile-menu-account a { display: block; padding: 12px 14px; border: 1px solid #b8aab4; border-radius: 14px; color: #51464f; font-size: 13px; font-weight: 700; text-align: center; text-decoration: none; }
+  .mobile-menu-account .mobile-menu-register { border-color: #51464f; background: #51464f; color: #fff; }
+  .mobile-menu-account a span { display: block; margin-top: 3px; color: #81727d; font-size: 11px; font-weight: 400; }
 
   .header-actions {
-    margin-left: 0;
+    display: none;
   }
 
-  .header-actions a { min-height: 30px; padding: 0 10px; font-size: 10px; }
   .site-header { gap: 8px; }
 }
 
 @media (max-width: 390px) {
-  .brand-logo { width: 95px; height: 18px; }
-  .header-actions a { padding: 0 6px; font-size: 8px; }
+  .brand-logo { width: 132px; height: 22px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

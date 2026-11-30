@@ -26,6 +26,7 @@ export default function App() {
   });
   const [username, setUsername] = useState<string | null>(() => getSessionUsername());
   const [displayName, setDisplayName] = useState<string | null>(null);
+  const [avatar, setAvatar] = useState<string | null>(null);
   const [userId, setUserId] = useState<number | null>(null);
   const [isDeepPaused, setIsDeepPaused] = useState(false);
   const previousPageHash = useRef('#home');
@@ -72,9 +73,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!username) { setDisplayName(null); setUserId(null); return; }
+    if (!username) { setDisplayName(null); setAvatar(null); setUserId(null); return; }
     const controller = new AbortController();
-    void getProfile(undefined, controller.signal).then((profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setUserId(profile.id); }).catch(() => setDisplayName('Мандрівник'));
+    void getProfile(undefined, controller.signal).then((profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setAvatar(profile.avatar); setUserId(profile.id); }).catch(() => { setDisplayName('Мандрівник'); setAvatar(null); });
     return () => controller.abort();
   }, [username]);
 
@@ -97,7 +98,7 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader username={username ? displayName || 'Мандрівник' : null} isPaused={isAuthOpen} />
+      <SiteHeader username={username ? displayName || 'Мандрівник' : null} avatar={avatar} isPaused={isAuthOpen} />
       <div className={`site-content${isAuthOpen ? ' is-paused' : ''}${isAuthOpen && isDeepPaused ? ' is-deep-paused' : ''}`} aria-hidden={isAuthOpen}>
         {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} userId={userId} /> : isPosts ? <PostsPage username={username} /> : isProfile ? <ProfilePage user={profileUser} currentUserId={userId} /> : isRoutes || isRoute ? <RoutesPage id={Number.isInteger(routeId) && routeId > 0 ? routeId : undefined} create={backgroundRoute === '#route/new'} username={username} city={routeParams.get('city') ?? ''} date={routeParams.get('date') ?? ''} people={Number(routeParams.get('people')) || 0} /> : isLocationDirectory ? <LocationDirectory username={username} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} username={username} /> : isCollection ? <CurationPage query={collectionQuery} username={username} userId={userId} editPostId={collectionEditPostId} /> : (
           <main id="home">
@@ -121,7 +122,7 @@ export default function App() {
           setUsername(null);
           closeAuth();
         }}
-        onProfileChange={(profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setUserId(profile.id); }}
+        onProfileChange={(profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setAvatar(profile.avatar); setUserId(profile.id); }}
       />
     </>
   );
