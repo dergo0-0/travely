@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
+import { peopleSuggestions } from '../../shared/people';
 import './DestinationSearch.css';
 
 export default function DestinationSearch() {
@@ -38,7 +39,8 @@ export default function DestinationSearch() {
           </label>
           <label className="field">
             <Icon className="field-icon" name="users" />
-            <select name="people" aria-label="Кількість мандрівників"><option value="">Мандрівники</option><option value="5">5+</option><option value="10">10+</option><option value="20">20+</option></select>
+            <input name="people" type="number" min="1" max="1000" step="1" inputMode="numeric" list="destination-people" placeholder="Скільки вас?" aria-label="Кількість мандрівників" />
+            <datalist id="destination-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist>
           </label>
           <button type="submit">Пошук</button>
         </form>

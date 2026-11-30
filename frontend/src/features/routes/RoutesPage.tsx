@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { getRoute, getRoutes, rateRoute, saveRoute, type RoutePoint, type TravelRoute } from '../../shared/api/routes';
 import { searchLocations, type Location } from '../../shared/api/locations';
+import { peopleSuggestions } from '../../shared/people';
 import RouteMap from './RouteMap';
 import './RoutesPage.css';
 
@@ -69,7 +70,7 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
     <a className="routes-back" href="#routes">← Усі маршрути</a>
     <div className="routes-heading"><p className="eyebrow">ВАША ПОДОРОЖ</p><h1>Створити маршрут</h1><p>Додайте точки на мапі в порядку подорожі та розкажіть про свій план.</p></div>
     {!username ? <p>Щоб створити маршрут, <a href="#register">зареєструйтеся</a> або <a href="#login">увійдіть</a>.</p> : <form className="route-form" onSubmit={submit}>
-      <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мандрівників<select name="min_people" defaultValue="1"><option value="1">Будь-яка кількість</option><option value="5">5+</option><option value="10">10+</option><option value="20">20+</option></select></label></div>
+      <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мінімум мандрівників<input name="min_people" type="number" min="1" max="1000" step="1" inputMode="numeric" list="route-people" defaultValue={1} required /><datalist id="route-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label></div>
       <label>Опис маршруту<textarea name="description" required rows={5} placeholder="Що варто побачити дорогою?" /></label>
       <label>Фото обкладинки (за бажанням)<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
       <div className="route-map-heading"><h2>Точки маршруту</h2><p>Натискайте на мапі, щоб додати зупинки. Можна також вибрати локацію нижче.</p></div>
@@ -94,7 +95,7 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
   </main>;
 
   return <main className="routes-page"><div className="routes-heading"><p className="eyebrow">ПЛАНУЙТЕ ТА ВІДКРИВАЙТЕ</p><h1>Маршрути</h1><p>Мапи та плани подорожей від спільноти.</p><a className="route-primary" href={username ? '#route/new' : '#register'}>Створити маршрут</a></div>
-    <div className="routes-filters"><label>Місто або назва<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Знайти маршрут" /></label><label>Дата<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} /></label><label>Кількість людей<select value={peopleFilter} onChange={(event) => setPeopleFilter(Number(event.target.value))}><option value={0}>Будь-яка</option><option value={5}>5+</option><option value={10}>10+</option><option value={20}>20+</option></select></label></div>
+    <div className="routes-filters"><label>Місто або назва<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Знайти маршрут" /></label><label>Дата<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} /></label><label>Кількість людей<input type="number" min="1" max="1000" step="1" inputMode="numeric" list="filter-people" value={peopleFilter || ''} onChange={(event) => setPeopleFilter(event.target.value ? Number(event.target.value) : 0)} placeholder="Будь-яка" /><datalist id="filter-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label></div>
     {loading && <p>Завантажуємо маршрути…</p>}{error && <p className="route-error" role="alert">{error}</p>}
     {!loading && !error && visible.length === 0 && <p>За цими умовами маршрутів поки немає. <a href={username ? '#route/new' : '#register'}>Створіть перший</a>.</p>}
     <div className="routes-grid">{visible.map((item) => <a href={`#route?id=${item.id}`} className="route-card" key={item.id}><div className="route-card-art">{item.image ? <img src={item.image} alt="" /> : <span aria-hidden="true">⌖</span>}</div><div><small>{item.city} · {item.min_people === 1 ? 'Будь-яка компанія' : `${item.min_people}+ людей`}</small><h2>{item.title}</h2><p>{item.description}</p><span>★ {item.rating ?? '—'} · {item.ratings_count} оцінок</span></div></a>)}</div>

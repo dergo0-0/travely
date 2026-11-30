@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
 import { canonicalCity } from '../../shared/city';
+import { peopleSuggestions } from '../../shared/people';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { getCityCovers, getCityPosts, saveCityCover, saveCityPost, type CityCover, type CityPost } from '../../shared/api/cityContent';
 import tokyoHero from './assets/tokyo-hero.webp';
@@ -171,7 +172,8 @@ export default function CurationPage({ query, username, userId, editPostId }: Pr
           </label>
           <label className="curation-field">
             <Icon name="users" />
-            <select value={tripPeople} onChange={(event) => setTripPeople(event.target.value)} aria-label="Мандрівники"><option value="">Мандрівники</option><option value="5">5+</option><option value="10">10+</option><option value="20">20+</option></select>
+            <input type="number" min="1" max="1000" step="1" inputMode="numeric" list="curation-people" value={tripPeople} onChange={(event) => setTripPeople(event.target.value)} placeholder="Скільки вас?" aria-label="Кількість мандрівників" />
+            <datalist id="curation-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist>
           </label>
           <button className="curation-search-button" type="submit">Пошук</button>
         </form>
