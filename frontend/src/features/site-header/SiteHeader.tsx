@@ -3,7 +3,7 @@ import BrandLogo from '../../shared/ui/BrandLogo';
 import './SiteHeader.css';
 
 const navigationLinks = [
-  { href: '#home', label: 'Головна сторінка' },
+  { href: '#home', label: 'Головна' },
   { href: '#routes', label: 'Маршрути' },
   { href: '#locations', label: 'Локації' },
   { href: '#posts', label: 'Пости' },
