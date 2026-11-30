@@ -53,3 +53,8 @@
 .location-detail-footer { display: flex; margin-top: 70px; justify-content: space-between; gap: 20px; color: var(--plum); font-size: 13px; }
 @media (max-width: 700px) { .location-page { margin-top: 24px; } .location-breadcrumb { margin-bottom: 24px; } .location-create-form { border-radius: 22px; } .location-form-grid { grid-template-columns: 1fr; gap: 18px; } .location-detail-hero { min-height: 380px; padding: 32px; align-items: flex-start; justify-content: center; flex-direction: column; gap: 20px; border-radius: 25px; } .location-detail-mark { width: 86px; height: 86px; } .location-detail-hero h1 { margin-top: 8px; } .location-detail-layout { margin-top: 35px; grid-template-columns: 1fr; gap: 28px; } .location-detail-footer { margin-top: 45px; flex-direction: column; } .location-auth-prompt { padding: 28px; } }
 @media (prefers-reduced-motion: reduce) { .location-primary-button, .location-form-grid input, .location-form-grid textarea { transition: none; } }
+.location-image-picker { display: grid; gap: 10px; margin: 22px 0; }
+.location-image-picker input { max-width: 100%; }
+.location-detail-image { display: block; width: 100%; max-height: 400px; margin-bottom: 24px; border-radius: 28px; object-fit: cover; }
+.location-map-preview { margin: 40px 0; }
+.location-map-preview .route-map { height: 360px; }

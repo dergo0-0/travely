@@ -10,6 +10,9 @@ import PostPage from '../features/curation/PostPage';
 import LocationDirectory from '../features/locations/LocationDirectory';
 import LocationPage from '../features/locations/LocationPage';
 import PostsPage from '../features/posts/PostsPage';
+import RoutesPage from '../features/routes/RoutesPage';
+import ProfilePage from '../features/profile/ProfilePage';
+import { getProfile } from '../shared/api/profile';
 import { getSessionUsername } from '../shared/api/client';
 
 function isAuthRoute(hash: string) {
@@ -22,6 +25,8 @@ export default function App() {
     return hash && !isAuthRoute(hash) ? hash : '#home';
   });
   const [username, setUsername] = useState<string | null>(() => getSessionUsername());
+  const [displayName, setDisplayName] = useState<string | null>(null);
+  const [userId, setUserId] = useState<number | null>(null);
   const [isDeepPaused, setIsDeepPaused] = useState(false);
   const previousPageHash = useRef('#home');
   const isAuthOpen = isAuthRoute(route);
@@ -30,6 +35,12 @@ export default function App() {
   const isPost = backgroundRoute.startsWith('#post?');
   const isLocationDirectory = backgroundRoute === '#locations';
   const isPosts = backgroundRoute === '#posts';
+  const isRoutes = backgroundRoute === '#routes' || backgroundRoute.startsWith('#routes?');
+  const isRoute = backgroundRoute === '#route/new' || backgroundRoute.startsWith('#route?');
+  const isProfile = backgroundRoute.startsWith('#profile?');
+  const routeParams = new URLSearchParams(backgroundRoute.split('?')[1] ?? '');
+  const routeId = Number(isRoute ? routeParams.get('id') : 0);
+  const profileUser = isProfile ? Number(routeParams.get('user')) : 0;
   const isLocation = backgroundRoute === '#location/new' || backgroundRoute.startsWith('#location?');
   const locationParams = isLocation && backgroundRoute.includes('?') ? new URLSearchParams(backgroundRoute.split('?')[1] ?? '') : null;
   const locationId = Number(locationParams?.get('id'));
@@ -61,12 +72,19 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!username) { setDisplayName(null); setUserId(null); return; }
+    const controller = new AbortController();
+    void getProfile(undefined, controller.signal).then((profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setUserId(profile.id); }).catch(() => setDisplayName('Мандрівник'));
+    return () => controller.abort();
+  }, [username]);
+
+  useEffect(() => {
     if (!isAuthOpen) previousPageHash.current = route;
   }, [isAuthOpen, route]);
 
   useEffect(() => {
-    if (isCollection || isPost || isLocationDirectory || isLocation || isPosts) window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [backgroundRoute, isCollection, isPost, isLocationDirectory, isLocation, isPosts]);
+    if (isCollection || isPost || isLocationDirectory || isLocation || isPosts || isRoutes || isRoute || isProfile) window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [backgroundRoute, isCollection, isPost, isLocationDirectory, isLocation, isPosts, isRoutes, isRoute, isProfile]);
 
   useEffect(() => {
     if (!isAuthOpen) {
@@ -79,9 +97,9 @@ export default function App() {
 
   return (
     <>
-      <SiteHeader username={username} isPaused={isAuthOpen} />
+      <SiteHeader username={username ? displayName || 'Мандрівник' : null} isPaused={isAuthOpen} />
       <div className={`site-content${isAuthOpen ? ' is-paused' : ''}${isAuthOpen && isDeepPaused ? ' is-deep-paused' : ''}`} aria-hidden={isAuthOpen}>
-        {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} /> : isPosts ? <PostsPage username={username} /> : isLocationDirectory ? <LocationDirectory username={username} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} username={username} /> : isCollection ? <CurationPage query={collectionQuery} username={username} editPostId={collectionEditPostId} /> : (
+        {isPost && Number.isInteger(postId) && postId > 0 ? <PostPage id={postId} city={postCity} username={username} userId={userId} /> : isPosts ? <PostsPage username={username} /> : isProfile ? <ProfilePage user={profileUser} currentUserId={userId} /> : isRoutes || isRoute ? <RoutesPage id={Number.isInteger(routeId) && routeId > 0 ? routeId : undefined} create={backgroundRoute === '#route/new'} username={username} city={routeParams.get('city') ?? ''} date={routeParams.get('date') ?? ''} people={Number(routeParams.get('people')) || 0} /> : isLocationDirectory ? <LocationDirectory username={username} /> : isLocation ? <LocationPage id={Number.isInteger(locationId) && locationId > 0 ? locationId : undefined} username={username} /> : isCollection ? <CurationPage query={collectionQuery} username={username} userId={userId} editPostId={collectionEditPostId} /> : (
           <main id="home">
             <Hero />
             <DestinationSearch />
@@ -103,6 +121,7 @@ export default function App() {
           setUsername(null);
           closeAuth();
         }}
+        onProfileChange={(profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setUserId(profile.id); }}
       />
     </>
   );

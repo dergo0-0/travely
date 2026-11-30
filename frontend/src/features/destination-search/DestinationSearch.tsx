@@ -9,13 +9,14 @@ export default function DestinationSearch() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const city = String(formData.get('city') ?? '').trim();
-
-    if (!city) {
-      setError('Введіть назву міста або місця для пошуку.');
-      return;
-    }
+    const date = String(formData.get('date') ?? '');
+    const people = String(formData.get('people') ?? '');
     setError('');
-    window.location.hash = `collection?city=${encodeURIComponent(city)}`;
+    const query = new URLSearchParams();
+    if (city) query.set('city', city);
+    if (date) query.set('date', date);
+    if (people) query.set('people', people);
+    window.location.hash = `routes?${query}`;
   }
 
   return (
@@ -33,18 +34,11 @@ export default function DestinationSearch() {
           </label>
           <label className="field">
             <Icon className="field-icon" name="calendar" />
-            <input name="date" type="text" placeholder="Дата (незабаром)" aria-label="Дата (незабаром)" disabled />
+            <input name="date" type="date" aria-label="Дата подорожі" />
           </label>
           <label className="field">
             <Icon className="field-icon" name="users" />
-            <input
-              name="people"
-              type="text"
-              placeholder="Мандрівники (незабаром)"
-              aria-label="Кількість мандрівників (незабаром)"
-              inputMode="numeric"
-              disabled
-            />
+            <select name="people" aria-label="Кількість мандрівників"><option value="">Мандрівники</option><option value="5">5+</option><option value="10">10+</option><option value="20">20+</option></select>
           </label>
           <button type="submit">Пошук</button>
         </form>

@@ -75,6 +75,9 @@
 .curation-hero-fields label:focus-within { outline: 2px solid #fff; }
 .curation-hero-fields svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .curation-hero-fields input { width: 100%; min-width: 0; border: 0; outline: 0; color: white; background: transparent; font-size: 14px; }
+.curation-hero-fields select { width: 100%; min-width: 0; border: 0; outline: 0; color: white; background: transparent; font: inherit; }
+.curation-hero-fields select option { color: #51464f; }
+.curation-hero-fields input[type=date] { color-scheme: dark; }
 .curation-hero-fields input:focus-visible { outline: none; }
 .curation-hero-fields input::placeholder { color: rgb(255 255 255 / 84%); }
 .curation-hero-fields input:disabled { opacity: 1; }
@@ -205,3 +208,4 @@
 @media (prefers-reduced-motion: reduce) {
   .curation-search-button, .curation-primary-button { transition: none; }
 }
+.curation-card-art img { width: 100%; height: 100%; object-fit: cover; }

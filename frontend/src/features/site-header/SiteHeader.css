@@ -50,6 +50,7 @@
   display: flex;
   gap: clamp(12px, 2.5vw, 36px);
 }
+.mobile-menu-toggle { display: none; }
 
 .main-nav a,
 .header-actions a {
@@ -101,10 +102,23 @@
 
   .main-nav {
     display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    padding: 16px;
+    flex-direction: column;
+    gap: 0;
+    border-radius: 0 0 22px 22px;
+    background: #f4f0f3;
+    box-shadow: 0 15px 25px #3a303020;
   }
+  .main-nav.is-open { display: flex; animation: gentle-arrive .25s ease both; }
+  .main-nav a { padding: 11px 8px; font-size: 14px; }
+  .mobile-menu-toggle { display: grid; width: 36px; height: 36px; place-items: center; margin-left: auto; border: 1px solid #b5aab3; border-radius: 12px; background: transparent; color: #51464f; cursor: pointer; }
 
   .header-actions {
-    margin-left: auto;
+    margin-left: 0;
   }
 
   .header-actions a { min-height: 30px; padding: 0 10px; font-size: 10px; }

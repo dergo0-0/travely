@@ -101,6 +101,9 @@
   font-size: clamp(12px, .8vw, 16px);
   font-weight: 400;
 }
+.search-form select { width: 100%; min-width: 0; border: 0; outline: 0; color: white; background: transparent; font: inherit; }
+.search-form select option { color: #51464f; }
+.search-form input[type=date] { color-scheme: dark; }
 
 .search-form input:focus-visible {
   outline: none;

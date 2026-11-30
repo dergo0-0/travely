@@ -1,7 +1,8 @@
 import { apiRequest } from './client';
+import { canonicalCity } from '../city';
 
-export type CityCover = { id: number; city: string; image: string; uploaded_by: string; updated_at: string };
-export type CityPost = { id: number; city: string; title: string; body: string; image: string | null; author: string; created_at: string; updated_at: string };
+export type CityCover = { id: number; city: string; image: string; uploaded_by: string; uploaded_by_id: number; updated_at: string };
+export type CityPost = { id: number; city: string; title: string; body: string; image: string | null; author: string; author_id: number; author_avatar: string | null; created_at: string; updated_at: string };
 
 async function readList<T>(path: string, signal?: AbortSignal): Promise<T[]> {
   const response = await apiRequest(path, { signal });
@@ -13,17 +14,23 @@ async function readList<T>(path: string, signal?: AbortSignal): Promise<T[]> {
 }
 
 export function getCityCovers(city: string, signal?: AbortSignal) {
-  return readList<CityCover>(`/city-covers/?city=${encodeURIComponent(city)}`, signal);
+  return readList<CityCover>('/city-covers/', signal).then((covers) => covers
+    .filter((cover) => !city || canonicalCity(cover.city) === canonicalCity(city))
+    .map((cover) => ({ ...cover, city: canonicalCity(cover.city) }))
+    .sort((left, right) => right.updated_at.localeCompare(left.updated_at)));
 }
 
 export function getCityPosts(city: string, signal?: AbortSignal) {
-  return readList<CityPost>(`/city-posts/?city=${encodeURIComponent(city)}`, signal);
+  return readList<CityPost>('/city-posts/', signal).then((posts) => posts
+    .filter((post) => !city || canonicalCity(post.city) === canonicalCity(city))
+    .map((post) => ({ ...post, city: canonicalCity(post.city) })));
 }
 
 export async function getCityPost(id: number, signal?: AbortSignal): Promise<CityPost> {
   const response = await apiRequest(`/city-posts/${id}/`, { signal });
   if (!response.ok) throw new Error(`API request failed (${response.status})`);
-  return response.json() as Promise<CityPost>;
+  const post = await response.json() as CityPost;
+  return { ...post, city: canonicalCity(post.city) };
 }
 
 async function submit<T>(path: string, method: 'POST' | 'PATCH', form: FormData): Promise<T> {
@@ -48,16 +55,18 @@ async function submit<T>(path: string, method: 'POST' | 'PATCH', form: FormData)
 
 export function saveCityCover(city: string, image: File, existingId?: number) {
   const form = new FormData();
-  form.set('city', city);
+  form.set('city', canonicalCity(city));
   form.set('image', image);
-  return submit<CityCover>(existingId ? `/city-covers/${existingId}/` : '/city-covers/', existingId ? 'PATCH' : 'POST', form);
+  return submit<CityCover>(existingId ? `/city-covers/${existingId}/` : '/city-covers/', existingId ? 'PATCH' : 'POST', form)
+    .then((cover) => ({ ...cover, city: canonicalCity(cover.city) }));
 }
 
 export function saveCityPost(city: string, title: string, body: string, image?: File | null, existingId?: number) {
   const form = new FormData();
-  form.set('city', city);
+  form.set('city', canonicalCity(city));
   form.set('title', title);
   form.set('body', body);
   if (image) form.set('image', image);
-  return submit<CityPost>(existingId ? `/city-posts/${existingId}/` : '/city-posts/', existingId ? 'PATCH' : 'POST', form);
+  return submit<CityPost>(existingId ? `/city-posts/${existingId}/` : '/city-posts/', existingId ? 'PATCH' : 'POST', form)
+    .then((post) => ({ ...post, city: canonicalCity(post.city) }));
 }

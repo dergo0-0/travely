@@ -7,6 +7,8 @@
 .post-hero h1 { position: relative; max-width: min(660px, 80%); margin: 0 0 0 6%; padding: 22px 28px; border: 1px solid rgb(255 255 255 / 35%); border-radius: 22px; color: #fff; background: rgb(74 64 73 / 45%); backdrop-filter: blur(18px); font-size: clamp(32px, 4vw, 62px); font-weight: 400; line-height: 1.15; overflow-wrap: anywhere; }
 .post-byline { display: flex; margin: 22px 0 55px; align-items: center; gap: 12px; }
 .post-avatar { display: grid; width: 44px; height: 44px; place-items: center; border-radius: 50%; color: #fff; background: var(--plum); }
+.post-byline img.post-avatar { object-fit: cover; }
+.post-byline a { color: inherit; }
 .post-byline > div { display: flex; flex-direction: column; gap: 3px; font-size: 12px; }
 .post-byline strong { font-weight: 600; }
 .post-byline > div > span { color: var(--muted); }
@@ -14,4 +16,16 @@
 .post-body p { margin: 0 0 27px; }
 .post-footer { display: flex; max-width: 780px; margin: 60px auto 0; justify-content: space-between; gap: 20px; color: var(--plum); font-size: 13px; }
 .post-page-state { min-height: 260px; padding: 70px 20px; border-radius: 24px; background: #f7f5f6; text-align: center; }
+.post-comments { max-width: 780px; margin: 70px auto; }
+.post-comments h2 { font-size: 28px; font-weight: 500; }
+.post-comment { margin: 18px 0; padding: 18px 22px; border-radius: 18px; background: #fff; white-space: pre-wrap; }
+.post-comment.reply { margin-left: 26px; background: #f3edf1; }
+.post-comment p { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 10px; }
+.post-comment a { color: #51464f; font-weight: 700; }
+.post-comment small { color: #867b83; }
+.post-comment button, .post-comments form button { margin-top: 12px; padding: 9px 17px; border: 0; border-radius: 12px; background: #51464f; color: #fff; cursor: pointer; }
+.post-comment button { background: transparent; color: #745d6d; padding-left: 0; }
+.post-comments form { display: grid; gap: 10px; margin-top: 25px; }
+.post-comments textarea { width: 100%; padding: 15px; border: 1px solid #c4b9c1; border-radius: 16px; resize: vertical; }
+.post-comments form button { justify-self: start; }
 @media (max-width: 700px) { .post-page { margin-top: 24px; } .post-hero { min-height: 420px; border-radius: 24px; } .post-hero h1 { max-width: 90%; margin-left: 5%; padding: 18px; border-radius: 16px; } .post-byline { margin-bottom: 35px; } .post-footer { flex-direction: column; } }

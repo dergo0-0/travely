@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { signIn, signOut, signUp } from '../../shared/api/client';
+import { getProfile, saveProfile, type Profile } from '../../shared/api/profile';
 import './AuthPage.css';
 
 type AuthMode = 'login' | 'register' | 'account';
-type Props = { open: boolean; mode: AuthMode; username: string | null; onClose: () => void; onSuccess: (username: string) => void; onSignOut: () => void };
+type Props = { open: boolean; mode: AuthMode; username: string | null; onClose: () => void; onSuccess: (username: string) => void; onSignOut: () => void; onProfileChange: (profile: Profile) => void };
 
 function PasswordField({ name, placeholder, autoComplete, required = true, disabled = false }: { name: string; placeholder: string; autoComplete: string; required?: boolean; disabled?: boolean }) {
   const [visible, setVisible] = useState(false);
@@ -16,12 +17,36 @@ function PasswordField({ name, placeholder, autoComplete, required = true, disab
   </label>;
 }
 
-export default function AuthPage({ open, mode, username, onClose, onSuccess, onSignOut }: Props) {
+export default function AuthPage({ open, mode, username, onClose, onSuccess, onSignOut, onProfileChange }: Props) {
   const dialogRef = useRef<HTMLElement>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [avatar, setAvatar] = useState<File | null>(null);
   const isRegister = mode === 'register';
   useEffect(() => { setError(''); }, [mode]);
+  useEffect(() => {
+    if (!open || mode !== 'account' || !username) return;
+    const controller = new AbortController();
+    void getProfile(undefined, controller.signal).then(setProfile).catch(() => setError('Не вдалося завантажити профіль.'));
+    return () => controller.abort();
+  }, [open, mode, username]);
+
+  async function handleProfileSave(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsLoading(true);
+    setError('');
+    const form = new FormData(event.currentTarget);
+    if (avatar) form.set('avatar', avatar);
+    try {
+      const saved = await saveProfile(form);
+      setProfile(saved);
+      setAvatar(null);
+      onProfileChange(saved);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Не вдалося зберегти профіль.');
+    } finally { setIsLoading(false); }
+  }
   useEffect(() => {
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
@@ -70,9 +95,17 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
     <section ref={dialogRef} className={`auth-card${isRegister ? ' auth-card-register' : ''}`} data-mode={mode} role="dialog" aria-modal="true" aria-label={mode === 'account' ? 'Профіль' : isRegister ? 'Реєстрація' : 'Вхід'}>
       <button className="auth-close" type="button" aria-label="Закрити вікно" onClick={onClose}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg></button>
       {mode === 'account' && username ? <div className="auth-account">
-        <h1>Вітаємо, {username}</h1>
-        <button className="auth-submit" onClick={async () => { await signOut(); onSignOut(); }}>Вийти</button>
-        <a href="#home">На головну</a>
+        <h1>Мій профіль</h1>
+        {profile && <form className="profile-form" key={`${profile.username}-${profile.nickname}-${profile.bio}-${profile.phone}`} onSubmit={handleProfileSave}>
+          <div className="profile-avatar-row">{profile.avatar ? <img src={profile.avatar} alt="Ваш аватар" /> : <span aria-hidden="true">{(profile.nickname || username).slice(0, 1).toUpperCase()}</span>}<label>Змінити аватар<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => setAvatar(event.target.files?.[0] ?? null)} /></label></div>
+          <label>Нік<input name="nickname" defaultValue={profile.nickname} maxLength={60} placeholder="Як до вас звертатися" /></label>
+          <label>Про себе<textarea name="bio" defaultValue={profile.bio} maxLength={1000} rows={3} placeholder="Кілька слів про ваші мандрівки" /></label>
+          <label>Телефон (за бажанням)<input name="phone" type="tel" defaultValue={profile.phone} maxLength={32} placeholder="+380…" /><small>Якщо додасте номер, його бачитимуть усі користувачі.</small></label>
+          {error && <p className="auth-error" role="alert">{error}</p>}
+          <button className="auth-submit" type="submit" disabled={isLoading}>{isLoading ? 'Зберігаємо…' : 'Зберегти профіль'}</button>
+        </form>}
+        {profile && <a href={`#profile?user=${profile.id}`}>Переглянути публічний профіль</a>}
+        <button className="profile-signout" onClick={async () => { await signOut(); onSignOut(); }}>Вийти</button>
       </div> : <>
         <nav className="auth-tabs" aria-label="Авторизація">
           <a href="#login" aria-current={!isRegister ? 'page' : undefined}>Увійти</a>

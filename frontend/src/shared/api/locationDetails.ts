@@ -1,5 +1,6 @@
 import { apiRequest } from './client';
 import type { Location } from './locations';
+import { canonicalCity } from '../city';
 
 export type LocationDetail = Omit<Location, 'latitude' | 'longitude'> & {
   latitude: number | null;
@@ -19,13 +20,17 @@ export async function getLocation(id: number, signal?: AbortSignal): Promise<Loc
       ? 'Цю локацію не знайдено.'
       : 'Не вдалося завантажити локацію. Спробуйте ще раз.');
   }
-  return response.json() as Promise<LocationDetail>;
+  const location = await response.json() as LocationDetail;
+  return { ...location, city: canonicalCity(location.city) };
 }
 
-export async function createLocation(location: NewLocation): Promise<LocationDetail> {
+export async function createLocation(location: NewLocation, image?: File | null): Promise<LocationDetail> {
+  const form = new FormData();
+  Object.entries({ ...location, city: canonicalCity(location.city) }).forEach(([key, value]) => form.set(key, String(value)));
+  if (image) form.set('image', image);
   const response = await apiRequest('/locations/', {
     method: 'POST',
-    body: JSON.stringify(location),
+    body: form,
   });
   if (!response.ok) {
     if (response.status === 401 || response.status === 403) {
@@ -34,7 +39,7 @@ export async function createLocation(location: NewLocation): Promise<LocationDet
     const payload: unknown = await response.json().catch(() => null);
     if (payload && typeof payload === 'object') {
       const fields = payload as Record<string, unknown>;
-      for (const key of ['name', 'country', 'city', 'latitude', 'longitude', 'category', 'address', 'description', 'non_field_errors', 'detail']) {
+      for (const key of ['name', 'country', 'city', 'latitude', 'longitude', 'category', 'address', 'description', 'image', 'non_field_errors', 'detail']) {
         const value = fields[key];
         const message = Array.isArray(value) ? value[0] : value;
         if (typeof message === 'string') throw new Error(message);
@@ -44,5 +49,6 @@ export async function createLocation(location: NewLocation): Promise<LocationDet
       ? 'Сервер зараз недоступний. Спробуйте зберегти локацію пізніше.'
       : 'Не вдалося додати локацію. Перевірте поля та спробуйте ще раз.');
   }
-  return response.json() as Promise<LocationDetail>;
+  const created = await response.json() as LocationDetail;
+  return { ...created, city: canonicalCity(created.city) };
 }

@@ -47,15 +47,12 @@ export default function SiteFooter() {
         </div>
         <nav className="footer-links" aria-label="Навігація у підвалі">
           <a href="#home">Головна сторінка</a>
-          <a href="#collection">Маршрути</a>
+          <a href="#routes">Маршрути</a>
           <a href="#locations">Локації</a>
-          <a href="#about">Про сайт</a>
         </nav>
         <nav className="footer-links" aria-label="Інформація">
           <a href="#posts">Пости</a>
           <a href="#contact">Запитання</a>
-          <a href="#privacy">Політика конфіденційності</a>
-          <a href="#terms">Умови використання</a>
         </nav>
       </div>
     </footer>

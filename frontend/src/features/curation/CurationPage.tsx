@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
+import { canonicalCity } from '../../shared/city';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { getCityCovers, getCityPosts, saveCityCover, saveCityPost, type CityCover, type CityPost } from '../../shared/api/cityContent';
-import tokyoHero from './assets/tokyo-hero.png';
+import tokyoHero from './assets/tokyo-hero.webp';
 import tokyoMuseum from './assets/tokyo-museum.png';
 import sensojiTemple from './assets/sensoji-temple.png';
 import osakaCastle from './assets/osaka-castle.png';
 import meijiShrine from './assets/meiji-shrine.png';
 import './CurationPage.css';
 
-type Props = { query: string; username: string | null; editPostId?: number };
+type Props = { query: string; username: string | null; userId: number | null; editPostId?: number };
 
 const featuredPlaces = [
   { name: 'Токійський національний музей', image: tokyoMuseum, rating: '4,5', reviews: '426' },
@@ -18,10 +19,12 @@ const featuredPlaces = [
   { name: 'Храм Мейдзі', image: meijiShrine, rating: '4,7', reviews: '692' },
 ];
 
-export default function CurationPage({ query, username, editPostId }: Props) {
-  const destination = query || 'Токіо';
+export default function CurationPage({ query, username, userId, editPostId }: Props) {
+  const destination = canonicalCity(query || 'Tokyo');
   const isTokyo = /^(токіо|токио|tokyo)$/i.test(destination);
   const [input, setInput] = useState(destination);
+  const [tripDate, setTripDate] = useState('');
+  const [tripPeople, setTripPeople] = useState('');
   const [locations, setLocations] = useState<Location[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -89,17 +92,24 @@ export default function CurationPage({ query, username, editPostId }: Props) {
 
   useEffect(() => {
     if (!editPostId || openedEditRef.current === editPostId || contentLoading) return;
-    const post = posts.find((item) => item.id === editPostId && item.author === username);
+    const post = posts.find((item) => item.id === editPostId && item.author_id === userId);
     if (post) {
       openedEditRef.current = editPostId;
       startPost(post);
     }
-  }, [editPostId, contentLoading, posts, username]);
+  }, [editPostId, contentLoading, posts, userId]);
 
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = input.trim();
+    const next = canonicalCity(input);
     if (!next) return;
+    if (tripDate || tripPeople) {
+      const params = new URLSearchParams({ city: next });
+      if (tripDate) params.set('date', tripDate);
+      if (tripPeople) params.set('people', tripPeople);
+      window.location.hash = `#routes?${params}`;
+      return;
+    }
     const nextHash = `#collection?city=${encodeURIComponent(next)}`;
     if (window.location.hash === nextHash) {
       setInput(next);
@@ -138,7 +148,7 @@ export default function CurationPage({ query, username, editPostId }: Props) {
     setSaving(true);
     setSaveError('');
     try {
-      setCover(await saveCityCover(destination, coverImage, cover?.uploaded_by === username ? cover.id : undefined));
+      setCover(await saveCityCover(destination, coverImage, cover?.uploaded_by_id === userId ? cover.id : undefined));
       setCoverImage(null);
     } catch (cause) {
       setSaveError(cause instanceof Error ? cause.message : 'Не вдалося зберегти фото.');
@@ -157,11 +167,11 @@ export default function CurationPage({ query, username, editPostId }: Props) {
           </label>
           <label className="curation-field">
             <Icon name="calendar" />
-            <input placeholder="Дата (незабаром)" aria-label="Дата — незабаром" disabled readOnly />
+            <input type="date" value={tripDate} onChange={(event) => setTripDate(event.target.value)} aria-label="Дата маршруту" />
           </label>
           <label className="curation-field">
             <Icon name="users" />
-            <input placeholder="Мандрівники (незабаром)" aria-label="Мандрівники — незабаром" disabled readOnly />
+            <select value={tripPeople} onChange={(event) => setTripPeople(event.target.value)} aria-label="Мандрівники"><option value="">Мандрівники</option><option value="5">5+</option><option value="10">10+</option><option value="20">20+</option></select>
           </label>
           <button className="curation-search-button" type="submit">Пошук</button>
         </form>
@@ -193,7 +203,6 @@ export default function CurationPage({ query, username, editPostId }: Props) {
                 <article className="curation-featured-card" key={place.name}>
                   <div className="curation-featured-image">
                     <img src={place.image} alt={place.name} />
-                    <button type="button" aria-label={`Зберегти ${place.name}`} onClick={() => { window.location.hash = '#login'; }}><Icon name="heart" /></button>
                   </div>
                   <h3>{place.name}</h3>
                   <p>{place.rating} <span className="curation-stars" aria-label="Рейтинг">★★★★★</span> <span>({place.reviews})</span></p>
@@ -219,7 +228,7 @@ export default function CurationPage({ query, username, editPostId }: Props) {
           )}
           {!loading && !error && visibleLocations.map((location) => (
             <a className="curation-card" href={`#location?id=${location.id}`} key={location.id}>
-              <div className="curation-card-art" aria-hidden="true"><Icon name="map" /></div>
+              <div className="curation-card-art" aria-hidden="true">{location.image ? <img src={location.image} alt="" /> : <Icon name="map" />}</div>
               <div className="curation-card-copy">
                 <h3>{location.name}</h3>
                 <p>{[location.city, location.country].filter(Boolean).join(', ')}</p>
@@ -244,7 +253,7 @@ export default function CurationPage({ query, username, editPostId }: Props) {
               <div className="curation-post-copy">
                 <span className="curation-post-meta">{post.author} · {new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.created_at))}</span>
                 <h3><a href={`#post?id=${post.id}&city=${encodeURIComponent(destination)}`}>{post.title}</a></h3><p>{post.body}</p>
-                {post.author === username && <button type="button" className="curation-text-button" onClick={() => startPost(post)}>Редагувати</button>}
+                {post.author_id === userId && <button type="button" className="curation-text-button" onClick={() => startPost(post)}>Редагувати</button>}
               </div>
             </article>)}
           </div>}
@@ -255,10 +264,10 @@ export default function CurationPage({ query, username, editPostId }: Props) {
             {username ? <button className="curation-primary-button" type="button" onClick={() => startPost()}>Додати перший пост</button> : <a className="curation-primary-button" href="#register">Зареєструватися</a>}
           </div>}
           {!contentLoading && !contentError && posts.length === 0 && (cover || isTokyo) && <div className="curation-empty-city" role="status"><h3>Історії ще попереду</h3><p>Поки що немає постів про «{destination}». {username ? 'Розкажіть про нього першим.' : 'Зареєструйтеся, щоб поділитися своєю історією.'}</p>{username ? <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button> : <a className="curation-primary-button" href="#register">Зареєструватися</a>}</div>}
-          {username && !contentLoading && !contentError && (!cover || cover.uploaded_by === username) && <form className="curation-cover-form" onSubmit={handleCoverSave}>
+          {username && !contentLoading && !contentError && (!cover || cover.uploaded_by_id === userId) && <form className="curation-cover-form" onSubmit={handleCoverSave}>
             <div><h3>{cover ? 'Оновити головне фото' : 'Додати головне фото міста'}</h3><p>Фото з’явиться на обкладинці підбірки для «{destination}».</p></div>
             <label className="curation-file-picker">
-              <input type="file" accept="image/jpeg,image/png,image/webp" aria-label="Головне фото міста" onChange={(event) => setCoverImage(event.target.files?.[0] ?? null)} required />
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Головне фото міста" onChange={(event) => setCoverImage(event.target.files?.[0] ?? null)} required />
               <span>Обрати фото</span>
             </label>
             <span className="curation-file-name" title={coverImage?.name}>{coverImage?.name || 'Файл не обрано'}</span>
@@ -268,7 +277,7 @@ export default function CurationPage({ query, username, editPostId }: Props) {
             <h3>{editingPost ? 'Редагувати пост' : `Новий пост про ${destination}`}</h3>
             <label>Назва поста<input value={postTitle} onChange={(event) => setPostTitle(event.target.value)} maxLength={160} required /></label>
             <label>Ваша історія<textarea value={postBody} onChange={(event) => setPostBody(event.target.value)} rows={6} required /></label>
-            <label>Фото (необов’язково)<span className="curation-file-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPostImage(event.target.files?.[0] ?? null)} /><span>Обрати фото</span></span><span className="curation-file-name" title={postImage?.name}>{postImage?.name || 'Файл не обрано'}</span></label>
+            <label>Фото (необов’язково)<span className="curation-file-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => setPostImage(event.target.files?.[0] ?? null)} /><span>Обрати фото</span></span><span className="curation-file-name" title={postImage?.name}>{postImage?.name || 'Файл не обрано'}</span></label>
             <div className="curation-form-actions"><button className="curation-primary-button" type="submit" disabled={saving}>{saving ? 'Зберігаємо…' : 'Зберегти пост'}</button><button className="curation-text-button" type="button" onClick={() => setFormOpen(false)}>Скасувати</button></div>
           </form>}
           {saveError && <p className="curation-form-error" role="alert">{saveError}</p>}

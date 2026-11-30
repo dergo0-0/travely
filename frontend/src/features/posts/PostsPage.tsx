@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { getCityPosts, saveCityPost, type CityPost } from '../../shared/api/cityContent';
+import { canonicalCity } from '../../shared/city';
 import './PostsPage.css';
 
 type Props = { username: string | null };
@@ -34,7 +35,8 @@ export default function PostsPage({ username }: Props) {
   }, []);
 
   const normalizedQuery = query.trim().toLocaleLowerCase('uk');
-  const visiblePosts = posts.filter((post) => `${post.title} ${post.city} ${post.body}`.toLocaleLowerCase('uk').includes(normalizedQuery));
+  const englishQuery = canonicalCity(query).toLocaleLowerCase('en');
+  const visiblePosts = posts.filter((post) => `${post.title} ${post.city} ${post.body}`.toLocaleLowerCase('uk').includes(normalizedQuery) || Boolean(normalizedQuery && post.city.toLocaleLowerCase('en').includes(englishQuery)));
   const displayedPosts = filter === 'new' ? visiblePosts.filter((post) => Date.now() - new Date(post.created_at).getTime() < 30 * 24 * 60 * 60 * 1000) : visiblePosts;
 
   function openForm() {
@@ -49,7 +51,7 @@ export default function PostsPage({ username }: Props) {
     setSaving(true);
     setSaveError('');
     try {
-      const post = await saveCityPost(city.trim(), title.trim(), body.trim(), image);
+      const post = await saveCityPost(canonicalCity(city), title.trim(), body.trim(), image);
       setPosts((current) => [post, ...current]);
       setFormOpen(false);
       window.location.hash = `#post?id=${post.id}&city=${encodeURIComponent(post.city)}`;
@@ -64,9 +66,9 @@ export default function PostsPage({ username }: Props) {
     <div className="posts-filters" aria-label="Фільтр постів"><button type="button" className={filter === 'all' ? 'is-active' : ''} onClick={() => setFilter('all')}>Усе</button><button type="button" className={filter === 'new' ? 'is-active' : ''} onClick={() => setFilter('new')}>Нове за 30 днів</button></div>
     {formOpen && username && <form className="posts-form" ref={formRef} onSubmit={submit} aria-label="Створити пост">
       <div className="posts-form-heading"><div><p className="eyebrow">ВАША ІСТОРІЯ</p><h2>Новий пост</h2></div><button type="button" onClick={() => setFormOpen(false)} aria-label="Закрити форму">×</button></div>
-      <div className="posts-form-fields"><label>Місто<input value={city} onChange={(event) => setCity(event.target.value)} required maxLength={120} placeholder="Наприклад, Львів" /></label><label>Назва поста<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={200} placeholder="Що ви відкрили?" /></label></div>
+      <div className="posts-form-fields"><label>Місто<input value={city} onChange={(event) => setCity(event.target.value)} required maxLength={100} placeholder="Наприклад, Lviv або Львів" /></label><label>Назва поста<input value={title} onChange={(event) => setTitle(event.target.value)} required maxLength={160} placeholder="Що ви відкрили?" /></label></div>
       <label>Ваша історія<textarea value={body} onChange={(event) => setBody(event.target.value)} required rows={7} placeholder="Розкажіть, що робить це місце особливим" /></label>
-      <label className="posts-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} /><span>{image ? 'Замінити фото' : 'Додати фото'}</span><small>{image?.name ?? 'JPG, PNG або WebP'}</small></label>
+      <label className="posts-image-picker"><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => setImage(event.target.files?.[0] ?? null)} /><span>{image ? 'Замінити фото' : 'Додати фото'}</span><small>{image?.name ?? 'JPG, PNG, WebP або GIF · до 8 МБ'}</small></label>
       {saveError && <p className="posts-error" role="alert">{saveError}</p>}
       <button className="posts-submit" type="submit" disabled={saving}>{saving ? 'Публікуємо…' : 'Опублікувати пост'}</button>
     </form>}

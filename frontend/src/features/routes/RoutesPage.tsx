@@ -1,0 +1,102 @@
+import { useEffect, useState, type FormEvent } from 'react';
+import { getRoute, getRoutes, rateRoute, saveRoute, type RoutePoint, type TravelRoute } from '../../shared/api/routes';
+import { searchLocations, type Location } from '../../shared/api/locations';
+import RouteMap from './RouteMap';
+import './RoutesPage.css';
+
+type Props = { id?: number; create?: boolean; username: string | null; city?: string; date?: string; people?: number };
+
+export default function RoutesPage({ id, create, username, city = '', date = '', people = 0 }: Props) {
+  const [routes, setRoutes] = useState<TravelRoute[]>([]);
+  const [route, setRoute] = useState<TravelRoute | null>(null);
+  const [locations, setLocations] = useState<Location[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [query, setQuery] = useState(city);
+  const [dateFilter, setDateFilter] = useState(date);
+  const [peopleFilter, setPeopleFilter] = useState(people);
+  const [points, setPoints] = useState<RoutePoint[]>([]);
+  const [mapCenter, setMapCenter] = useState<RoutePoint | undefined>();
+
+  useEffect(() => { setQuery(city); setDateFilter(date); setPeopleFilter(people); }, [city, date, people]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true); setError('');
+    const promise = id ? getRoute(id, controller.signal).then(setRoute) : getRoutes(controller.signal).then(setRoutes);
+    void promise.catch((cause: unknown) => { if (!(cause instanceof Error && cause.name === 'AbortError')) setError('Не вдалося завантажити маршрути.'); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [id, create]);
+
+  useEffect(() => {
+    if (!create) return;
+    const controller = new AbortController();
+    void searchLocations('', controller.signal).then(setLocations).catch(() => undefined);
+    return () => controller.abort();
+  }, [create]);
+
+  const normalized = query.trim().toLocaleLowerCase('uk');
+  const visible = routes.filter((item) =>
+    (!normalized || `${item.city} ${item.country} ${item.title}`.toLocaleLowerCase('uk').includes(normalized))
+    && (!dateFilter || item.start_date === dateFilter)
+    && (!peopleFilter || item.min_people <= peopleFilter)
+  );
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (points.length < 2) { setError('Поставте на мапі щонайменше дві точки.'); return; }
+    const form = new FormData(event.currentTarget);
+    form.set('points', JSON.stringify(points));
+    if (!form.get('start_date')) form.delete('start_date');
+    if (!(form.get('image') instanceof File && (form.get('image') as File).size)) form.delete('image');
+    setBusy(true); setError('');
+    try { const saved = await saveRoute(form); window.location.hash = `#route?id=${saved.id}`; }
+    catch (cause) { setError(cause instanceof Error ? cause.message : 'Не вдалося створити маршрут.'); }
+    finally { setBusy(false); }
+  }
+
+  async function vote(score: number) {
+    if (!route) return;
+    setBusy(true); setError('');
+    try { setRoute(await rateRoute(route.id, score)); }
+    catch { setError('Не вдалося зберегти оцінку. Спробуйте ще раз.'); }
+    finally { setBusy(false); }
+  }
+
+  if (create) return <main className="routes-page">
+    <a className="routes-back" href="#routes">← Усі маршрути</a>
+    <div className="routes-heading"><p className="eyebrow">ВАША ПОДОРОЖ</p><h1>Створити маршрут</h1><p>Додайте точки на мапі в порядку подорожі та розкажіть про свій план.</p></div>
+    {!username ? <p>Щоб створити маршрут, <a href="#register">зареєструйтеся</a> або <a href="#login">увійдіть</a>.</p> : <form className="route-form" onSubmit={submit}>
+      <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мандрівників<select name="min_people" defaultValue="1"><option value="1">Будь-яка кількість</option><option value="5">5+</option><option value="10">10+</option><option value="20">20+</option></select></label></div>
+      <label>Опис маршруту<textarea name="description" required rows={5} placeholder="Що варто побачити дорогою?" /></label>
+      <label>Фото обкладинки (за бажанням)<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+      <div className="route-map-heading"><h2>Точки маршруту</h2><p>Натискайте на мапі, щоб додати зупинки. Можна також вибрати локацію нижче.</p></div>
+      <RouteMap points={points} onAdd={(point) => setPoints((current) => [...current, point])} center={mapCenter} />
+      <div className="route-point-actions"><select aria-label="Додати відому локацію" defaultValue="" onChange={(event) => { const found = locations.find((item) => item.id === Number(event.target.value)); if (found && found.latitude != null && found.longitude != null) { const point = { lat: found.latitude, lng: found.longitude }; setMapCenter(point); setPoints((current) => [...current, point]); } event.target.value = ''; }}><option value="">Додати відому локацію…</option>{locations.filter((item) => item.latitude != null && item.longitude != null).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.city}</option>)}</select><button type="button" disabled={!points.length} onClick={() => setPoints((current) => current.slice(0, -1))}>Прибрати останню точку</button></div>
+      <p className="route-point-count">Точок: {points.length} · потрібно щонайменше 2</p>
+      {error && <p className="route-error" role="alert">{error}</p>}
+      <button className="route-primary" disabled={busy} type="submit">{busy ? 'Публікуємо…' : 'Опублікувати маршрут'}</button>
+    </form>}
+  </main>;
+
+  if (id) return <main className="routes-page"><a className="routes-back" href="#routes">← Усі маршрути</a>
+    {loading && <p>Завантажуємо маршрут…</p>}{error && <p className="route-error" role="alert">{error}</p>}
+    {route && <article className="route-detail">
+      {route.image && <img className="route-cover" src={route.image} alt="" />}
+      <p className="eyebrow">МАРШРУТ МАНДРІВНИКА</p><h1>{route.title}</h1>
+      <div className="route-meta"><span>{route.city}{route.country && `, ${route.country}`}</span><span>{route.start_date ? new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long' }).format(new Date(`${route.start_date}T12:00:00`)) : 'Будь-яка дата'}</span><span>{route.min_people === 1 ? 'Будь-яка компанія' : `${route.min_people}+ мандрівників`}</span></div>
+      <p className="route-description">{route.description}</p><RouteMap points={route.points} />
+      <p>Автор: <a href={`#profile?user=${route.author_id}`}>{route.author}</a></p>
+      <div className="route-rating"><strong>Оцінка: {route.rating ? `${route.rating} / 5` : 'ще немає'}</strong><span>{route.ratings_count} оцінок</span><div aria-label="Оцінити маршрут">{[1, 2, 3, 4, 5].map((score) => <button key={score} type="button" disabled={busy || !username} aria-label={`${score} зірок`} aria-pressed={route.my_rating === score} onClick={() => void vote(score)}>{score <= (route.my_rating ?? 0) ? '★' : '☆'}</button>)}</div>{!username && <a href="#login">Увійдіть, щоб оцінити</a>}</div>
+    </article>}
+  </main>;
+
+  return <main className="routes-page"><div className="routes-heading"><p className="eyebrow">ПЛАНУЙТЕ ТА ВІДКРИВАЙТЕ</p><h1>Маршрути</h1><p>Мапи та плани подорожей від спільноти.</p><a className="route-primary" href={username ? '#route/new' : '#register'}>Створити маршрут</a></div>
+    <div className="routes-filters"><label>Місто або назва<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Знайти маршрут" /></label><label>Дата<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} /></label><label>Кількість людей<select value={peopleFilter} onChange={(event) => setPeopleFilter(Number(event.target.value))}><option value={0}>Будь-яка</option><option value={5}>5+</option><option value={10}>10+</option><option value={20}>20+</option></select></label></div>
+    {loading && <p>Завантажуємо маршрути…</p>}{error && <p className="route-error" role="alert">{error}</p>}
+    {!loading && !error && visible.length === 0 && <p>За цими умовами маршрутів поки немає. <a href={username ? '#route/new' : '#register'}>Створіть перший</a>.</p>}
+    <div className="routes-grid">{visible.map((item) => <a href={`#route?id=${item.id}`} className="route-card" key={item.id}><div className="route-card-art">{item.image ? <img src={item.image} alt="" /> : <span aria-hidden="true">⌖</span>}</div><div><small>{item.city} · {item.min_people === 1 ? 'Будь-яка компанія' : `${item.min_people}+ людей`}</small><h2>{item.title}</h2><p>{item.description}</p><span>★ {item.rating ?? '—'} · {item.ratings_count} оцінок</span></div></a>)}</div>
+  </main>;
+}
