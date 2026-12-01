@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from '../../shared/ui/Icon';
 import { createLocation, getLocation, type LocationDetail } from '../../shared/api/locationDetails';
 import { searchAddress, type AddressMatch } from '../../shared/api/geocoding';
@@ -29,6 +30,7 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
   const [previews, setPreviews] = useState<string[]>([]);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const lightboxCloseRef = useRef<HTMLButtonElement>(null);
   const [activeTab, setActiveTab] = useState<'description' | 'information' | 'location'>('description');
   const curated = curatedSlug ? getCuratedLocation(curatedSlug) : undefined;
   const place = curated ?? location;
@@ -94,6 +96,22 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
     setSelectedMatch(null);
     setForm((current) => ({ ...current, [field]: value }));
   }
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previousOverflow = document.body.style.overflow;
+    const appRoot = document.getElementById('root');
+    const previousInert = appRoot?.inert ?? false;
+    document.body.style.overflow = 'hidden';
+    if (appRoot) appRoot.inert = true;
+    lightboxCloseRef.current?.focus();
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (appRoot) appRoot.inert = previousInert;
+      previousFocus?.focus();
+    };
+  }, [lightboxOpen]);
 
   useEffect(() => {
     if (!lightboxOpen) return;
@@ -181,6 +199,33 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
       {activeTab === 'location' && <section className="location-map-preview location-tab-panel" id="location-map" role="tabpanel" aria-labelledby="location-tab-location"><h2>На мапі</h2>{place.latitude != null && place.longitude != null ? <RouteMap points={[{ lat: place.latitude, lng: place.longitude }]} /> : <p className="location-map-empty">{place.address || 'Точне розташування цієї локації ще не додано.'}</p>}</section>}
       {curated?.slug === 'tokyo-disneyland' && <details className="location-photo-credits"><summary>Джерела фото</summary><a href="https://commons.wikimedia.org/wiki/File:Cinderella_Castle_at_the_Tokyo_Disneyland_Resort.jpg" target="_blank" rel="noreferrer">PublicDomainFan08 · CC0</a><a href="https://commons.wikimedia.org/wiki/File:Tokyo_Disneylands_cinderella_castle.jpg" target="_blank" rel="noreferrer">ELLusKa 86 · Public domain</a><a href="https://commons.wikimedia.org/wiki/File:Cinderella_Castle,_Tokyo_Disney_Resort_in_Japan.jpg" target="_blank" rel="noreferrer">Speedway · Public domain</a><a href="https://commons.wikimedia.org/wiki/File:A14_Tokyo_Disneyland.jpg" target="_blank" rel="noreferrer">Øyvind Holmstad · CC BY-SA 4.0</a><a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">Умови ліцензії CC BY-SA 4.0</a></details>}
     </article>}
-    {lightboxOpen && photos.length > 0 && <div className="location-lightbox" role="dialog" aria-modal="true" aria-label={`Фото локації ${place?.name}`} onClick={() => setLightboxOpen(false)}><button className="location-lightbox-close" type="button" onClick={() => setLightboxOpen(false)} aria-label="Закрити галерею">×</button><button className="location-lightbox-arrow" type="button" onClick={(event) => { event.stopPropagation(); setGalleryIndex((index) => (index - 1 + photos.length) % photos.length); }} aria-label="Попереднє фото"><Icon name="arrow-left" /></button><img src={photos[galleryIndex]} alt={`${place?.name}, фото ${galleryIndex + 1} із ${photos.length}`} onClick={(event) => event.stopPropagation()} /><button className="location-lightbox-arrow" type="button" onClick={(event) => { event.stopPropagation(); setGalleryIndex((index) => (index + 1) % photos.length); }} aria-label="Наступне фото"><Icon name="arrow-right" /></button><span>{galleryIndex + 1} / {photos.length}</span></div>}
+    {lightboxOpen && photos.length > 0 && createPortal(
+      <div className="location-lightbox" role="dialog" aria-modal="true" aria-labelledby="location-lightbox-title" onClick={() => setLightboxOpen(false)}>
+        <div className="location-lightbox-panel" onClick={(event) => event.stopPropagation()}>
+          <header className="location-lightbox-header">
+            <div>
+              <span className="location-lightbox-kicker">ФОТО ЛОКАЦІЇ</span>
+              <h2 id="location-lightbox-title">{place?.name}</h2>
+            </div>
+            <button ref={lightboxCloseRef} className="location-lightbox-button location-lightbox-close" type="button" onClick={() => setLightboxOpen(false)} aria-label="Закрити галерею"><Icon name="close" /></button>
+          </header>
+          <div className="location-lightbox-stage">
+            <img className="location-lightbox-backdrop" src={photos[galleryIndex]} alt="" aria-hidden="true" />
+            <img className="location-lightbox-photo" src={photos[galleryIndex]} alt={`${place?.name}, фото ${galleryIndex + 1} із ${photos.length}`} />
+            {photos.length > 1 && <>
+              <button className="location-lightbox-button location-lightbox-arrow location-lightbox-prev" type="button" onClick={() => setGalleryIndex((index) => (index - 1 + photos.length) % photos.length)} aria-label="Попереднє фото"><Icon name="arrow-left" /></button>
+              <button className="location-lightbox-button location-lightbox-arrow location-lightbox-next" type="button" onClick={() => setGalleryIndex((index) => (index + 1) % photos.length)} aria-label="Наступне фото"><Icon name="arrow-right" /></button>
+            </>}
+          </div>
+          <footer className="location-lightbox-footer">
+            <span className="location-lightbox-count">{galleryIndex + 1} / {photos.length}</span>
+            {photos.length > 1 && <div className="location-lightbox-thumbs" role="group" aria-label="Мініатюри фото">
+              {photos.map((photo, index) => <button key={`${photo}-lightbox-${index}`} type="button" className={index === galleryIndex ? 'is-active' : ''} onClick={() => setGalleryIndex(index)} aria-label={`Показати фото ${index + 1}`} aria-pressed={index === galleryIndex}><img src={photo} alt="" /></button>)}
+            </div>}
+          </footer>
+        </div>
+      </div>,
+      document.body,
+    )}
   </main>;
 }
