@@ -126,7 +126,7 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
     } finally { setIsLoading(false); }
   }
 
-  return <div className="auth-page" data-open={open} aria-hidden={!open} inert={!open} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+  return <div className="auth-page" data-open={open} data-mode={mode} aria-hidden={!open} inert={!open} onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
     <section ref={dialogRef} className={`auth-card${isRegister ? ' auth-card-register' : ''}`} data-mode={mode} role="dialog" aria-modal="true" aria-hidden={Boolean(cropSource)} inert={Boolean(cropSource)} aria-label={mode === 'account' ? 'Профіль' : isRegister ? 'Реєстрація' : 'Вхід'}>
       <button className="auth-close" type="button" aria-label="Закрити вікно" onClick={onClose}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg></button>
       {mode === 'account' && username ? <div className="auth-account">
