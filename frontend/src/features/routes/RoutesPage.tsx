@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
 import { getRoute, getRoutes, rateRoute, saveRoute, type RoutePoint, type TravelRoute } from '../../shared/api/routes';
 import { searchLocations, type Location } from '../../shared/api/locations';
@@ -20,8 +20,18 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
   const [peopleFilter, setPeopleFilter] = useState(people);
   const [points, setPoints] = useState<RoutePoint[]>([]);
   const [mapCenter, setMapCenter] = useState<RoutePoint | undefined>();
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState('');
+  const coverInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { setQuery(city); setDateFilter(date); setPeopleFilter(people); }, [city, date, people]);
+
+  useEffect(() => {
+    if (!coverFile) { setCoverPreview(''); return; }
+    const url = URL.createObjectURL(coverFile);
+    setCoverPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [coverFile]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -73,7 +83,18 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
     {!username ? <p>Щоб створити маршрут, <a href="#register">зареєструйтеся</a> або <a href="#login">увійдіть</a>.</p> : <form className="route-form" onSubmit={submit}>
       <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мінімум мандрівників<input name="min_people" type="number" min="1" max="1000" step="1" inputMode="numeric" list="route-people" defaultValue={1} required /><datalist id="route-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label></div>
       <label>Опис маршруту<textarea name="description" required rows={5} placeholder="Що варто побачити дорогою?" /></label>
-      <label>Фото обкладинки (за бажанням)<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" /></label>
+      <div className="route-cover-field">
+        <span className="route-cover-title">Фото обкладинки <small>за бажанням</small></span>
+        <label className={`route-cover-picker${coverPreview ? ' has-preview' : ''}`}>
+          <input ref={coverInputRef} name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Обрати фото обкладинки" onChange={(event) => setCoverFile(event.target.files?.[0] ?? null)} />
+          {coverPreview && <img className="route-cover-preview" src={coverPreview} alt="" />}
+          <span className="route-cover-picker-content">
+            <span className="route-cover-icon"><Icon name="image" /></span>
+            <span className="route-cover-picker-text"><strong>{coverFile ? 'Змінити фото' : 'Обрати фото'}</strong><small>{coverFile ? coverFile.name : 'JPEG, PNG, WebP або GIF'}</small></span>
+          </span>
+        </label>
+        {coverFile && <button className="route-cover-remove" type="button" onClick={() => { setCoverFile(null); if (coverInputRef.current) coverInputRef.current.value = ''; }}><Icon name="close" /> Прибрати фото</button>}
+      </div>
       <div className="route-map-heading"><h2>Точки маршруту</h2><p>Натискайте на мапі, щоб додати зупинки. Можна також вибрати локацію нижче.</p></div>
       <RouteMap points={points} onAdd={(point) => setPoints((current) => [...current, point])} center={mapCenter} />
       <div className="route-point-actions"><select aria-label="Додати відому локацію" defaultValue="" onChange={(event) => { const found = locations.find((item) => item.id === Number(event.target.value)); if (found && found.latitude != null && found.longitude != null) { const point = { lat: found.latitude, lng: found.longitude }; setMapCenter(point); setPoints((current) => [...current, point]); } event.target.value = ''; }}><option value="">Додати відому локацію…</option>{locations.filter((item) => item.latitude != null && item.longitude != null).map((item) => <option key={item.id} value={item.id}>{item.name} · {item.city}</option>)}</select><button type="button" disabled={!points.length} onClick={() => setPoints((current) => current.slice(0, -1))}>Прибрати останню точку</button></div>

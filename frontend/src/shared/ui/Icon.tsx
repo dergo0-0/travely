@@ -8,6 +8,7 @@ export type IconName =
   | 'calendar'
   | 'close'
   | 'heart'
+  | 'image'
   | 'location'
   | 'map'
   | 'menu'
@@ -35,6 +36,7 @@ const iconPaths: Record<IconName, React.ReactNode> = {
   ),
   close: <path d="m6 6 12 12M18 6 6 18" />,
   heart: <path d="M20.3 8.6c0 4.4-8.3 10-8.3 10s-8.3-5.6-8.3-10a4.4 4.4 0 0 1 8.3-1.9 4.4 4.4 0 0 1 8.3 1.9Z" />,
+  image: <><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="8.5" cy="9" r="1.5" /><path d="m4 17 5-5 3.5 3.5 2.5-2.5 5 5" /></>,
   location: (
     <>
       <path d="M19 10.1c0 5-7 11-7 11s-7-6-7-11a7 7 0 1 1 14 0Z" />

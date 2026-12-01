@@ -18,6 +18,27 @@
 .route-form textarea { resize: vertical; line-height: 1.5; }
 .route-form { display: grid; gap: 22px; padding: 32px; border-radius: 28px; background: #fff; }
 .route-form-grid { grid-template-columns: repeat(2, 1fr); }
+.route-cover-field { display: grid; min-width: 0; gap: 10px; }
+.route-cover-title { font-size: 14px; font-weight: 700; }
+.route-cover-title small { color: #8b7f88; font-size: 12px; font-weight: 400; }
+.route-form .route-cover-picker { position: relative; display: flex; min-width: 0; min-height: 144px; overflow: hidden; padding: 22px; align-items: center; border: 1px dashed #aa9aa5; border-radius: 20px; color: var(--plum); background: #faf8f9; cursor: pointer; transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+.route-cover-picker:hover { border-color: var(--plum); box-shadow: 0 10px 24px rgb(81 70 79 / 10%); transform: translateY(-2px); }
+.route-cover-picker:focus-within { outline: 2px solid var(--plum); outline-offset: 3px; }
+.route-form .route-cover-picker input[type="file"] { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+.route-cover-preview { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.route-cover-picker.has-preview::after { position: absolute; inset: 0; content: ""; background: linear-gradient(90deg, rgb(28 23 29 / 78%), rgb(28 23 29 / 8%)); }
+.route-cover-picker-content { position: relative; z-index: 1; display: flex; min-width: 0; align-items: center; gap: 16px; }
+.route-cover-icon { display: grid; width: 52px; height: 52px; flex: 0 0 auto; place-items: center; border: 1px solid #d5cbd2; border-radius: 16px; background: #fff; }
+.route-cover-icon svg { width: 24px; height: 24px; }
+.route-cover-picker-text { display: grid; min-width: 0; gap: 5px; }
+.route-cover-picker-text strong { font-size: 15px; font-weight: 600; }
+.route-cover-picker-text small { overflow: hidden; color: #8b7f88; font-size: 12px; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; }
+.route-cover-picker.has-preview { border-style: solid; }
+.route-cover-picker.has-preview .route-cover-picker-text, .route-cover-picker.has-preview .route-cover-picker-text small { color: #fff; }
+.route-cover-picker.has-preview .route-cover-icon { border-color: rgb(255 255 255 / 35%); color: #fff; background: rgb(255 255 255 / 18%); }
+.route-cover-remove { display: inline-flex; width: fit-content; min-height: 36px; padding: 0 4px; align-items: center; gap: 6px; border: 0; color: var(--plum); background: transparent; font: inherit; font-size: 12px; cursor: pointer; }
+.route-cover-remove svg { width: 15px; height: 15px; }
+.route-cover-remove:hover { text-decoration: underline; }
 .route-map-heading h2 { margin: 6px 0; }
 .route-map-heading p { margin: 0; line-height: 1.6; }
 .route-map { width: 100%; height: 420px; overflow: hidden; border-radius: 24px; background: #d9e3df; z-index: 0; }
@@ -48,4 +69,5 @@
 .route-rating button { padding: 3px; border: 0; border-radius: 50%; background: transparent; color: #9c6684; font-size: 28px; cursor: pointer; transition: color .2s, transform .2s; }
 .route-rating button:hover:not(:disabled) { color: var(--plum); transform: scale(1.15); }
 @media(max-width:850px) { .routes-grid { grid-template-columns: repeat(2,1fr); } }
-@media(max-width:600px) { .routes-page { padding: 34px 16px 70px; } .routes-filters, .route-form-grid, .routes-grid { grid-template-columns: 1fr; } .route-form, .route-detail { padding: 20px; } .route-map { height: 320px; } .route-card-art { height: 160px; } }
+@media(max-width:600px) { .routes-page { padding: 34px 16px 70px; } .routes-filters, .route-form-grid, .routes-grid { grid-template-columns: 1fr; } .route-form, .route-detail { padding: 20px; } .route-map { height: 320px; } .route-card-art { height: 160px; } .route-form .route-cover-picker { min-height: 120px; padding: 16px; } .route-cover-icon { width: 44px; height: 44px; border-radius: 13px; } }
+@media (prefers-reduced-motion: reduce) { .route-form .route-cover-picker { transition: none; } }
