@@ -21,7 +21,8 @@
 .posts-card-copy small { color: var(--muted); font-size: 12px; }
 .posts-card-copy strong { font-size: 22px; font-weight: 500; line-height: 1.25; overflow-wrap: anywhere; }
 .posts-card-copy > span { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; color: var(--muted); font-size: 13px; line-height: 1.6; }
-.posts-card-copy em { margin-top: auto; color: var(--plum); font-size: 12px; font-style: normal; }
+.posts-card-copy em { display: inline-flex; align-items: center; gap: 5px; margin-top: auto; color: var(--plum); font-size: 12px; font-style: normal; }
+.posts-card-copy em svg { width: 15px; height: 15px; }
 .posts-state { grid-column: 1 / -1; min-height: 170px; padding: 50px 24px; border: 1px solid #e1dbde; border-radius: 22px; background: #fff; text-align: center; }
 .posts-state button { min-height: 44px; border: 0; color: var(--plum); background: none; text-decoration: underline; cursor: pointer; }
 .posts-form { display: grid; margin: 0 0 34px; padding: 30px; gap: 20px; border: 1px solid #e1dbde; border-radius: 24px; background: #fff; }

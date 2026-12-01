@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import Icon from '../../shared/ui/Icon';
 import { getRoute, getRoutes, rateRoute, saveRoute, type RoutePoint, type TravelRoute } from '../../shared/api/routes';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { peopleSuggestions } from '../../shared/people';
@@ -67,7 +68,7 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
   }
 
   if (create) return <main className="routes-page">
-    <a className="routes-back" href="#routes">← Усі маршрути</a>
+    <a className="routes-back" href="#routes"><Icon name="arrow-left" /> Усі маршрути</a>
     <div className="routes-heading"><p className="eyebrow">ВАША ПОДОРОЖ</p><h1>Створити маршрут</h1><p>Додайте точки на мапі в порядку подорожі та розкажіть про свій план.</p></div>
     {!username ? <p>Щоб створити маршрут, <a href="#register">зареєструйтеся</a> або <a href="#login">увійдіть</a>.</p> : <form className="route-form" onSubmit={submit}>
       <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мінімум мандрівників<input name="min_people" type="number" min="1" max="1000" step="1" inputMode="numeric" list="route-people" defaultValue={1} required /><datalist id="route-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label></div>
@@ -82,7 +83,7 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
     </form>}
   </main>;
 
-  if (id) return <main className="routes-page"><a className="routes-back" href="#routes">← Усі маршрути</a>
+  if (id) return <main className="routes-page"><a className="routes-back" href="#routes"><Icon name="arrow-left" /> Усі маршрути</a>
     {loading && <p>Завантажуємо маршрут…</p>}{error && <p className="route-error" role="alert">{error}</p>}
     {route && <article className="route-detail">
       {route.image && <img className="route-cover" src={route.image} alt="" />}

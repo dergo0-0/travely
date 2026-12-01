@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from '../../shared/ui/Icon';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import './LocationDirectory.css';
 
@@ -43,7 +44,7 @@ export default function LocationDirectory({ username, city = '' }: Props) {
       {!loading && !error && locations.map((location) => <a className="location-directory-card" href={`#location?id=${location.id}`} key={location.id}>
         <span className="location-directory-card-art" aria-hidden="true">{location.image ? <img src={location.image} alt="" /> : '⌖'}</span>
         <span className="location-directory-card-copy"><strong>{location.name}</strong><span>{[location.city, location.country].filter(Boolean).join(', ')}</span><small>{location.category || 'Цікаве місце'}</small></span>
-        <span className="location-directory-card-arrow" aria-hidden="true">↗</span>
+        <span className="location-directory-card-arrow"><Icon name="arrow-up-right" /></span>
       </a>)}
     </div>
   </main>;

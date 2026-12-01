@@ -1,5 +1,6 @@
 .location-page { width: min(1180px, 90%); min-height: 70vh; margin: 30px auto 110px; }
 .location-breadcrumb { display: flex; margin: 0 0 36px; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
+.location-breadcrumb svg { width: 12px; height: 12px; flex: 0 0 auto; }
 .location-breadcrumb a, .location-detail-footer a { color: inherit; text-decoration: none; }
 .location-breadcrumb a:hover, .location-detail-footer a:hover { text-decoration: underline; }
 .location-create-heading { max-width: 750px; margin-bottom: 34px; }
@@ -92,7 +93,8 @@
 .location-detail-header p { margin: 0; color: var(--muted); font-size: 14px; }
 .location-rating { color: var(--ink); }
 .location-rating span { color: #eebc32; letter-spacing: 1px; }
-.location-detail-back { display: inline-flex; min-height: 44px; padding: 0 18px; align-items: center; border: 1px solid var(--plum); border-radius: 999px; color: var(--plum); font-size: 13px; white-space: nowrap; text-decoration: none; transition: color 180ms ease, background-color 180ms ease; }
+.location-detail-back { display: inline-flex; min-height: 44px; padding: 0 18px; align-items: center; gap: 8px; border: 1px solid var(--plum); border-radius: 999px; color: var(--plum); font-size: 13px; white-space: nowrap; text-decoration: none; transition: color 180ms ease, background-color 180ms ease; }
+.location-detail-back svg { width: 16px; height: 16px; flex: 0 0 auto; }
 .location-detail-back:hover { color: #fff; background: var(--plum); }
 .location-gallery { display: grid; height: clamp(390px, 36vw, 610px); grid-template-columns: minmax(0, 3fr) minmax(180px, 1fr); gap: 12px; }
 .location-gallery.is-single { grid-template-columns: 1fr; }
@@ -125,6 +127,7 @@
 .location-lightbox { position: fixed; z-index: 3000; inset: 0; display: flex; padding: 55px; align-items: center; justify-content: center; gap: 20px; color: #fff; background: rgb(29 23 28 / 94%); }
 .location-lightbox img { max-width: min(80vw, 1500px); max-height: 84vh; object-fit: contain; }
 .location-lightbox button { display: grid; width: 48px; height: 48px; flex: 0 0 auto; place-items: center; border: 1px solid rgb(255 255 255 / 35%); border-radius: 50%; color: #fff; background: rgb(255 255 255 / 10%); font-size: 27px; cursor: pointer; }
+.location-lightbox-arrow svg { width: 22px; height: 22px; }
 .location-lightbox-close { position: absolute; top: 20px; right: 20px; }
 .location-lightbox > span { position: absolute; bottom: 20px; font-size: 13px; }
 @media (max-width: 700px) {

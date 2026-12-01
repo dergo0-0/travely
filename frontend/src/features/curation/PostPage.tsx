@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import Icon from '../../shared/ui/Icon';
 import { getCityPost, type CityPost } from '../../shared/api/cityContent';
 import { addComment, getComments, type PostComment } from '../../shared/api/comments';
 import './PostPage.css';
@@ -45,7 +46,7 @@ export default function PostPage({ id, city, username, userId }: Props) {
 
   const backHref = `#collection?city=${encodeURIComponent(post?.city || city || 'Токіо')}`;
   return <main className="post-page">
-    <nav className="post-breadcrumb" aria-label="Шлях сторінки"><a href="#home">Головна</a><span>›</span><a href={backHref}>{post?.city || city || 'Підбірка'}</a><span>›</span><span>{post?.title || 'Пост'}</span></nav>
+    <nav className="post-breadcrumb" aria-label="Шлях сторінки"><a href="#home">Головна</a><Icon name="chevron-right" /><a href={backHref}>{post?.city || city || 'Підбірка'}</a><Icon name="chevron-right" /><span>{post?.title || 'Пост'}</span></nav>
     {loading && <p className="post-page-state">Завантажуємо пост…</p>}
     {error && <div className="post-page-state"><p>Не вдалося відкрити пост.</p><a href={backHref}>Повернутися до підбірки</a></div>}
     {post && <article>
@@ -55,7 +56,7 @@ export default function PostPage({ id, city, username, userId }: Props) {
       </header>
       <div className="post-byline">{post.author_avatar ? <img className="post-avatar" src={post.author_avatar} alt="" /> : <span className="post-avatar" aria-hidden="true">{post.author.slice(0, 1).toLocaleUpperCase('uk')}</span>}<div><strong><a href={`#profile?user=${post.author_id}`}>{post.author}</a></strong><span>{new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.created_at))} · {post.city}</span></div></div>
       <div className="post-body">{post.body.split(/\n\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-      <footer className="post-footer"><a href={backHref}>← Повернутися до підбірки</a>{userId === post.author_id && <a href={`${backHref}&editPost=${post.id}`}>Редагувати пост</a>}</footer>
+      <footer className="post-footer"><a href={backHref}><Icon name="arrow-left" /> Повернутися до підбірки</a>{userId === post.author_id && <a href={`${backHref}&editPost=${post.id}`}>Редагувати пост</a>}</footer>
       <section className="post-comments" aria-label="Відповіді на пост"><h2>Відповіді · {comments.length}</h2>
         {comments.filter((comment) => !comment.parent).map((comment) => <div className="post-comment" key={comment.id}><p><a href={`#profile?user=${comment.author_id}`}>{comment.author}</a><small>{new Intl.DateTimeFormat('uk-UA', { dateStyle: 'medium' }).format(new Date(comment.created_at))}</small></p><div>{comment.body}</div>{username && <button type="button" onClick={() => { setReplyTo(comment); document.getElementById('comment-body')?.focus(); }}>Відповісти</button>}{comments.filter((reply) => reply.parent === comment.id).map((reply) => <div className="post-comment reply" key={reply.id}><p><a href={`#profile?user=${reply.author_id}`}>{reply.author}</a><small>{new Intl.DateTimeFormat('uk-UA', { dateStyle: 'medium' }).format(new Date(reply.created_at))}</small></p><div>{reply.body}</div></div>)}</div>)}
         {username ? <form onSubmit={submitComment}>{replyTo && <p>Відповідь для {replyTo.author} <button type="button" onClick={() => setReplyTo(null)}>Скасувати</button></p>}<label htmlFor="comment-body">Написати відповідь</label><textarea id="comment-body" value={commentText} onChange={(event) => setCommentText(event.target.value)} maxLength={2000} rows={4} required /><button type="submit" disabled={saving}>{saving ? 'Надсилаємо…' : 'Опублікувати'}</button></form> : <p><a href="#login">Увійдіть</a>, щоб відповісти на пост.</p>}

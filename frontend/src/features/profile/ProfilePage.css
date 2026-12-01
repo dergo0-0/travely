@@ -1,5 +1,6 @@
 .public-profile { max-width: 1180px; min-height: 65vh; margin: auto; padding: 64px 24px; }
-.public-profile > a { color: #675663; }
+.public-profile > a { display: inline-flex; align-items: center; gap: 8px; color: #675663; }
+.public-profile > a svg { width: 16px; height: 16px; }
 .public-profile-card { max-width: 650px; margin: 32px auto; padding: 48px; border-radius: 36px; background: #fff; box-shadow: 0 20px 60px #3b303015; animation: gentle-arrive .45s ease both; }
 .public-profile-avatar { display: grid; width: 112px; height: 112px; margin-bottom: 24px; place-items: center; border-radius: 50%; object-fit: cover; background: #d7cbd4; color: #51464f; font-size: 50px; }
 .public-profile-card h1 { margin: 12px 0; overflow-wrap: anywhere; }

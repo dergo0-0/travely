@@ -96,9 +96,10 @@
 .curation-search > svg { width: 18px; height: 18px; margin-left: 22px; flex: 0 0 auto; }
 .curation-search input { min-width: 0; padding: 0 16px; flex: 1; border: 0; outline: 0; background: transparent; font-size: 13px; }
 .curation-search button { height: 44px; min-width: 120px; margin-right: 6px; border: 0; border-radius: 999px; color: white; background: var(--plum); font-size: 12px; cursor: pointer; }
-.curation-filter-button { display: flex; height: 52px; padding: 0 19px; align-items: center; gap: 10px; border: 1px solid var(--plum); border-radius: 999px; color: var(--plum); background: transparent; cursor: pointer; }
+.curation-filter-button { display: inline-flex; min-height: 54px; padding: 0 20px; align-items: center; justify-content: center; gap: 10px; border: 1px solid var(--plum); border-radius: 999px; color: var(--plum); background: transparent; font: inherit; font-size: 13px; cursor: pointer; transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
 .curation-filter-button.is-active { color: #fff; background: var(--plum); }
-.curation-filter-glyph { font-size: 22px; line-height: 1; }
+.curation-filter-button svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.curation-filter-button:hover { color: #fff; background: var(--plum); transform: translateY(-2px); }
 .curation-filters { display: flex; width: fit-content; margin: 18px 0 0 auto; align-items: center; gap: 12px; font-size: 13px; animation: gentle-arrive 220ms cubic-bezier(.16, 1, .3, 1) both; }
 .curation-filters select { min-height: 38px; padding: 0 12px; border: 1px solid #cbc3c8; border-radius: 10px; color: var(--ink); background: #fff; }
 
@@ -192,8 +193,6 @@
   .curation-search > svg { margin-left: 13px; }
   .curation-search input { padding: 0 9px; }
   .curation-search button { height: 36px; min-width: 68px; font-size: 10px; }
-  .curation-filter-button { width: 46px; height: 46px; padding: 0; justify-content: center; }
-  .curation-filter-button > span:last-child { display: none; }
   .curation-section-heading { margin: 48px 0 20px; }
   .curation-featured { margin-top: 48px; }
   .curation-featured-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; }
@@ -211,13 +210,14 @@
 }
 .curation-card-art img { width: 100%; height: 100%; object-fit: cover; }
 
-.curation-location-search-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-.curation-location-search { display: flex; width: min(720px, 100%); min-height: 60px; padding: 0 22px; align-items: center; gap: 12px; border: 1px solid #d5cfd3; border-radius: 999px; background: #fff; }
+.curation-location-search-row { display: flex; align-items: center; gap: 16px; }
+.curation-location-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 12px; }
+.curation-location-search { display: flex; min-width: 0; min-height: 54px; flex: 1; padding: 0 22px; align-items: center; gap: 12px; border: 1px solid #d5cfd3; border-radius: 999px; background: #fff; }
 .curation-location-search:focus-within { outline: 2px solid #8a7484; outline-offset: 3px; }
 .curation-location-search svg { width: 20px; height: 20px; flex: 0 0 auto; color: var(--plum); }
 .curation-location-search input { width: 100%; min-width: 0; border: 0; outline: 0; color: var(--ink); background: transparent; font: inherit; font-size: 14px; }
-.curation-location-search-row .curation-primary-button { min-height: 54px; white-space: nowrap; }
-.curation-controls { margin-top: 25px; }
+.curation-location-actions .curation-primary-button { min-height: 54px; white-space: nowrap; }
+.curation-controls { margin-top: 18px; }
 .curation-places { display: grid; gap: 58px; margin-top: 54px; }
 .curation-carousel { min-width: 0; }
 .curation-carousel-heading { display: flex; margin-bottom: 23px; align-items: center; justify-content: space-between; gap: 16px; }
@@ -225,6 +225,7 @@
 .curation-carousel-stage { --card-width: calc((100% - 60px) / 4); position: relative; min-width: 0; container-type: inline-size; }
 .curation-carousel-arrows { position: absolute; z-index: 2; top: calc(9.84cqw - 3px); right: -20px; left: -20px; display: flex; justify-content: space-between; transform: translateY(-50%); pointer-events: none; }
 .curation-carousel-arrows button { display: grid; width: 42px; height: 42px; padding: 0; place-items: center; border: 1px solid #817780; border-radius: 50%; color: var(--plum); background: #eeecee; box-shadow: 0 5px 14px rgb(41 31 39 / 15%); font-size: 22px; cursor: pointer; pointer-events: auto; transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.curation-carousel-arrows button svg { width: 20px; height: 20px; }
 .curation-carousel-arrows button:hover { color: #fff; background: var(--plum); transform: scale(1.06); }
 .curation-carousel-track { display: grid; grid-auto-columns: var(--card-width); grid-auto-flow: column; gap: 20px; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 3px 2px 8px; }
 .curation-carousel-track::-webkit-scrollbar { display: none; }
@@ -245,7 +246,8 @@
 @media (max-width: 700px) {
   .curation-location-search-row { align-items: stretch; flex-direction: column; gap: 12px; }
   .curation-location-search { min-height: 52px; }
-  .curation-location-search-row .curation-primary-button { min-height: 48px; align-self: flex-start; }
+  .curation-location-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .curation-location-actions .curation-primary-button, .curation-location-actions .curation-filter-button { width: 100%; min-height: 48px; padding: 0 10px; white-space: nowrap; }
   .curation-places { gap: 44px; margin-top: 42px; }
   .curation-carousel-heading { align-items: flex-end; }
   .curation-carousel-heading h2 { font-size: 23px; }
@@ -258,6 +260,7 @@
 @media (prefers-reduced-motion: reduce) { .curation-place-image img, .curation-carousel-arrows button { transition: none; } }
 .curation-explore-links { display: flex; margin-top: 32px; flex-wrap: wrap; gap: 12px; }
 .curation-secondary-button { display: inline-flex; min-height: 48px; padding: 0 22px; align-items: center; justify-content: center; gap: 12px; border: 1px solid var(--plum); border-radius: 999px; color: var(--plum); background: transparent; font-size: 13px; font-weight: 600; text-decoration: none; transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.curation-secondary-button svg { width: 17px; height: 17px; flex: 0 0 auto; }
 .curation-secondary-button:hover { color: #fff; background: var(--plum); transform: translateY(-2px); }
 .curation-secondary-button:active { transform: translateY(0); }
 .curation-all-posts { margin-bottom: 24px; }

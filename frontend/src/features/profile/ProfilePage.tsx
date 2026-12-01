@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import Icon from '../../shared/ui/Icon';
 import { getProfile, type Profile } from '../../shared/api/profile';
 import './ProfilePage.css';
 
@@ -14,7 +15,7 @@ export default function ProfilePage({ user, currentUserId }: { user: number; cur
     return () => controller.abort();
   }, [user]);
   return <main className="public-profile">
-    <a href="#posts">← До постів</a>
+    <a href="#posts"><Icon name="arrow-left" /> До постів</a>
     {error && <p role="alert">{error}</p>}
     {!profile && !error && <p>Завантажуємо профіль…</p>}
     {profile && <article className="public-profile-card">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import Icon from '../../shared/ui/Icon';
 import { getCityPosts, saveCityPost, type CityPost } from '../../shared/api/cityContent';
 import { canonicalCity } from '../../shared/city';
 import './PostsPage.css';
@@ -80,7 +81,7 @@ export default function PostsPage({ username, city: selectedCity = '' }: Props) 
       {!loading && !loadError && displayedPosts.length === 0 && <div className="posts-state"><p>{query || filter === 'new' ? 'За цими умовами постів немає.' : 'Пости ще не з’явилися. Напишіть першу історію.'}</p></div>}
       {!loading && !loadError && displayedPosts.map((post) => <a className="posts-card" href={`#post?id=${post.id}&city=${encodeURIComponent(post.city)}`} key={post.id}>
         {post.image ? <img src={post.image} alt="" /> : <span className="posts-card-placeholder" aria-hidden="true">{post.city.slice(0, 1).toLocaleUpperCase('uk')}</span>}
-        <span className="posts-card-copy"><small>{post.city} · {new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.created_at))}</small><strong>{post.title}</strong><span>{post.body}</span><em>Читати пост ↗</em></span>
+        <span className="posts-card-copy"><small>{post.city} · {new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.created_at))}</small><strong>{post.title}</strong><span>{post.body}</span><em>Читати пост <Icon name="arrow-up-right" /></em></span>
       </a>)}
     </div>
   </main>;

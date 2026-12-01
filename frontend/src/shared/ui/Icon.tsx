@@ -1,5 +1,9 @@
 export type IconName =
   | 'arrow-down'
+  | 'arrow-left'
+  | 'arrow-right'
+  | 'chevron-right'
+  | 'filter'
   | 'arrow-up-right'
   | 'calendar'
   | 'close'
@@ -18,6 +22,10 @@ type IconProps = {
 
 const iconPaths: Record<IconName, React.ReactNode> = {
   'arrow-down': <path d="M12 4v15m-6-6 6 6 6-6" />,
+  'arrow-left': <path d="m12 5-7 7 7 7M5 12h14" />,
+  'arrow-right': <path d="m12 5 7 7-7 7M19 12H5" />,
+  'chevron-right': <path d="m9 6 6 6-6 6" />,
+  filter: <path d="M4 7h16M7 12h10m-7 5h4" />,
   'arrow-up-right': <path d="M7 17 17 7M7 7h10v10" />,
   calendar: (
     <>

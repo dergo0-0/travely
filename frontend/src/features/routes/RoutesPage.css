@@ -1,5 +1,6 @@
 .routes-page { max-width: 1180px; min-height: 70vh; margin: 0 auto; padding: 60px 24px 100px; }
-.routes-back { display: inline-block; margin-bottom: 28px; color: #685967; }
+.routes-back { display: inline-flex; margin-bottom: 28px; align-items: center; gap: 8px; color: #685967; }
+.routes-back svg { width: 16px; height: 16px; }
 .routes-heading { margin-bottom: 42px; }
 .routes-heading h1, .route-detail h1 { margin: 8px 0 16px; font-size: clamp(40px, 5vw, 72px); line-height: 1.08; font-weight: 500; }
 .routes-heading > p:not(.eyebrow) { max-width: 650px; line-height: 1.7; }

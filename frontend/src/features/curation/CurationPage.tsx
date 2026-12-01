@@ -87,8 +87,8 @@ function LocationCarousel({ title, places }: { title: string; places: Collection
       </a>))}
       </div>
       {looping && <div className="curation-carousel-arrows">
-        <button type="button" aria-label={`Попереднє місце: ${title}`} onClick={() => move(-1)}>←</button>
-        <button type="button" aria-label={`Наступне місце: ${title}`} onClick={() => move(1)}>→</button>
+        <button type="button" aria-label={`Попереднє місце: ${title}`} onClick={() => move(-1)}><Icon name="arrow-left" /></button>
+        <button type="button" aria-label={`Наступне місце: ${title}`} onClick={() => move(1)}><Icon name="arrow-right" /></button>
       </div>}
     </div>
   </section>;
@@ -265,14 +265,16 @@ export default function CurationPage({ query, date = '', people = '', username, 
       <section className="curation-results" id="collection-results" aria-labelledby="curation-results-title">
         <div className="curation-location-search-row">
           <label className="curation-location-search"><Icon name="location" /><input type="search" value={placeSearch} onChange={(event) => setPlaceSearch(event.target.value)} placeholder="Пошук місця у підбірці" aria-label="Пошук місця у підбірці" /></label>
-          <a className="curation-primary-button" href={username ? '#location/new' : '#register'}>Додати місце</a>
+          <div className="curation-location-actions">
+            <a className="curation-primary-button" href={username ? '#location/new' : '#register'}>Додати місце</a>
+            <button className={`curation-filter-button${filtersOpen ? ' is-active' : ''}`} type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="curation-filters">
+              <Icon name="filter" />
+              <span>Фільтри</span>
+            </button>
+          </div>
         </div>
         <div className="curation-controls">
           <p id="curation-results-title">Місця та історії мандрівників у напрямку «{destination}»</p>
-          <button className={`curation-filter-button${filtersOpen ? ' is-active' : ''}`} type="button" onClick={() => setFiltersOpen((open) => !open)} aria-expanded={filtersOpen} aria-controls="curation-filters">
-            <span className="curation-filter-glyph" aria-hidden="true">☷</span>
-            <span>Фільтри</span>
-          </button>
         </div>
         {filtersOpen && (
           <div className="curation-filters" id="curation-filters">
@@ -291,8 +293,8 @@ export default function CurationPage({ query, date = '', people = '', username, 
           {!loading && !error && groups.length === 0 && <p className="curation-state" role="status">За цим запитом місць поки немає. Спробуйте іншу назву або додайте локацію.</p>}
         </div>
         <div className="curation-explore-links">
-          <a className="curation-secondary-button" href={`#locations?city=${encodeURIComponent(destination)}`}>Переглянути всі локації <span aria-hidden="true">↗</span></a>
-          <a className="curation-secondary-button" href={`#routes?${new URLSearchParams({ city: destination, ...(tripDate ? { date: tripDate } : {}), ...(tripPeople ? { people: tripPeople } : {}) })}`}>Переглянути маршрути <span aria-hidden="true">↗</span></a>
+          <a className="curation-secondary-button" href={`#locations?city=${encodeURIComponent(destination)}`}>Переглянути всі локації <Icon name="arrow-up-right" /></a>
+          <a className="curation-secondary-button" href={`#routes?${new URLSearchParams({ city: destination, ...(tripDate ? { date: tripDate } : {}), ...(tripPeople ? { people: tripPeople } : {}) })}`}>Переглянути маршрути <Icon name="arrow-up-right" /></a>
         </div>
 
         <section className="curation-posts" aria-labelledby="curation-posts-title">
@@ -300,7 +302,7 @@ export default function CurationPage({ query, date = '', people = '', username, 
             <div><p className="eyebrow">ІСТОРІЇ МАНДРІВНИКІВ</p><h2 id="curation-posts-title">Пости про місто «{destination}»</h2></div>
             {username && posts.length === 0 && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}
           </div>
-          <a className="curation-secondary-button curation-all-posts" href={`#posts?city=${encodeURIComponent(destination)}`}>Переглянути всі пости <span aria-hidden="true">↗</span></a>
+          <a className="curation-secondary-button curation-all-posts" href={`#posts?city=${encodeURIComponent(destination)}`}>Переглянути всі пости <Icon name="arrow-up-right" /></a>
           {!contentLoading && !contentError && posts.length > 0 && <div className="curation-post-tools"><label className="curation-post-search"><Icon name="location" /><input value={postSearch} onChange={(event) => setPostSearch(event.target.value)} placeholder="Пошук серед постів" aria-label="Пошук серед постів" /></label>{username && <button className="curation-primary-button" type="button" onClick={() => startPost()}>Написати пост</button>}</div>}
           {contentLoading && <p className="curation-state">Завантажуємо історії…</p>}
           {contentError && <div className="curation-empty-city" role="status"><Icon name="map" /><h3>Розкажіть про своє місто</h3><p>Зараз не вдалося перевірити пости й фото для «{destination}». Коли сервіс відновиться, зареєстровані мандрівники зможуть додавати історії та головне фото.</p>{!username && <a className="curation-primary-button" href="#register">Зареєструватися</a>}</div>}
