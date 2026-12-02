@@ -2,6 +2,8 @@
 
 Цей репозиторій містить лише React/TypeScript фронтенд. Django API, міграції, JWT і завантаження фото живуть у [окремому бекенд-репозиторії](https://github.com/alka-Ukraine/python).
 
+Сценарій показу й підготовка демоданих — у [DEMO.md](DEMO.md).
+
 ## Локальний запуск двох репозиторіїв
 
 1. У бекенд-репозиторії скопіюйте `.env.sample` у `.env`, задайте власний `DJANGO_SECRET_KEY` і запустіть `make up`. API та Swagger будуть на `http://localhost:8000/api/` і `http://localhost:8000/swagger/`.

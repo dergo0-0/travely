@@ -29,7 +29,12 @@ export default function PostPage({ id, city, username, userId }: Props) {
   }, [id]);
   useEffect(() => {
     const controller = new AbortController();
-    void getComments(id, controller.signal).then(setComments).catch(() => setCommentError('Не вдалося завантажити відповіді.'));
+    setComments([]);
+    setCommentError('');
+    setReplyTo(null);
+    void getComments(id, controller.signal).then(setComments).catch((cause: unknown) => {
+      if (!controller.signal.aborted && !(cause instanceof Error && cause.name === 'AbortError')) setCommentError('Не вдалося завантажити відповіді.');
+    });
     return () => controller.abort();
   }, [id]);
 

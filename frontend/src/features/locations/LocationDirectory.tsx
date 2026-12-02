@@ -42,7 +42,7 @@ export default function LocationDirectory({ username, city = '' }: Props) {
       {error && <p className="location-directory-state" role="status">{error}</p>}
       {!loading && !error && locations.length === 0 && <div className="location-directory-state"><p>За цим запитом локацій поки немає.</p><a href={username ? '#location/new' : '#register'}>Додати першу локацію</a></div>}
       {!loading && !error && locations.map((location) => <a className="location-directory-card" href={`#location?id=${location.id}`} key={location.id}>
-        <span className="location-directory-card-art" aria-hidden="true">{location.image ? <img src={location.image} alt="" /> : '⌖'}</span>
+        <span className="location-directory-card-art" aria-hidden="true">{location.image ? <img src={location.image} alt="" /> : <Icon name="location" />}</span>
         <span className="location-directory-card-copy"><strong>{location.name}</strong><span>{[location.city, location.country].filter(Boolean).join(', ')}</span><small>{location.category || 'Цікаве місце'}</small></span>
         <span className="location-directory-card-arrow"><Icon name="arrow-up-right" /></span>
       </a>)}

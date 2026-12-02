@@ -74,13 +74,14 @@ export default function App() {
     }
 
     window.addEventListener('hashchange', syncLocation);
-    return () => window.removeEventListener('hashchange', syncLocation);
+    window.addEventListener('travely:session-changed', syncLocation);
+    return () => { window.removeEventListener('hashchange', syncLocation); window.removeEventListener('travely:session-changed', syncLocation); };
   }, []);
 
   useEffect(() => {
     if (!username) { setDisplayName(null); setAvatar(null); setUserId(null); return; }
     const controller = new AbortController();
-    void getProfile(undefined, controller.signal).then((profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setAvatar(profile.avatar); setUserId(profile.id); }).catch(() => { setDisplayName('Мандрівник'); setAvatar(null); });
+    void getProfile(undefined, controller.signal).then((profile) => { setDisplayName(profile.nickname || `Мандрівник #${profile.id}`); setAvatar(profile.avatar); setUserId(profile.id); }).catch(() => { if (controller.signal.aborted) return; if (!getSessionUsername()) setUsername(null); else { setDisplayName('Мандрівник'); setAvatar(null); } });
     return () => controller.abort();
   }, [username]);
 

@@ -153,11 +153,12 @@ export default function CurationPage({ query, date = '', people = '', username, 
     setFormOpen(false);
     setEditingPost(null);
     setSaveError('');
-    void Promise.all([getCityCovers(destination, controller.signal), getCityPosts(destination, controller.signal)])
-      .then(([covers, cityPosts]) => { setCover(covers[0] ?? null); setPosts(cityPosts); })
-      .catch((cause: unknown) => {
-        if (cause instanceof Error && cause.name === 'AbortError') return;
-        setContentError(true);
+    void Promise.allSettled([getCityCovers(destination, controller.signal), getCityPosts(destination, controller.signal)])
+      .then(([covers, cityPosts]) => {
+        if (controller.signal.aborted) return;
+        if (covers.status === 'fulfilled') setCover(covers.value[0] ?? null);
+        if (cityPosts.status === 'fulfilled') setPosts(cityPosts.value);
+        setContentError(cityPosts.status === 'rejected');
       })
       .finally(() => { if (!controller.signal.aborted) setContentLoading(false); });
     return () => controller.abort();

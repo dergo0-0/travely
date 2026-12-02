@@ -98,4 +98,5 @@ function clearSession() {
   sessionStorage.removeItem(accessKey);
   sessionStorage.removeItem(refreshKey);
   sessionStorage.removeItem(usernameKey);
+  window.dispatchEvent(new Event('travely:session-changed'));
 }

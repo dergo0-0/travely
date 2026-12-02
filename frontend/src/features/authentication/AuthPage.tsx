@@ -24,6 +24,7 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [profileRetry, setProfileRetry] = useState(0);
   const [avatar, setAvatar] = useState<File | null>(null);
   const [avatarOriginal, setAvatarOriginal] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
@@ -45,9 +46,10 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
   useEffect(() => {
     if (!open || mode !== 'account' || !username) return;
     const controller = new AbortController();
-    void getProfile(undefined, controller.signal).then(setProfile).catch(() => setError('Не вдалося завантажити профіль.'));
+    setError('');
+    void getProfile(undefined, controller.signal).then(setProfile).catch(() => { if (!controller.signal.aborted) setError('Не вдалося завантажити профіль.'); });
     return () => controller.abort();
-  }, [open, mode, username]);
+  }, [open, mode, username, profileRetry]);
 
   async function handleProfileSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -131,6 +133,8 @@ export default function AuthPage({ open, mode, username, onClose, onSuccess, onS
       <button className="auth-close" type="button" aria-label="Закрити вікно" onClick={onClose}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg></button>
       {mode === 'account' && username ? <div className="auth-account">
         <h1>Мій профіль</h1>
+        {!profile && error && <p className="auth-error" role="alert">{error} <button type="button" onClick={() => setProfileRetry((value) => value + 1)}>Спробувати ще раз</button></p>}
+        {!profile && !error && <p>Завантажуємо профіль…</p>}
         {profile && <form className="profile-form" key={`${profile.username}-${profile.nickname}-${profile.bio}-${profile.phone}`} onSubmit={handleProfileSave}>
           <div className="profile-avatar-row">
             <div className="profile-avatar-preview">{avatarPreview || profile.avatar ? <img src={avatarPreview || profile.avatar || ''} alt="Ваш аватар" /> : <span aria-hidden="true">{(profile.nickname || username).slice(0, 1).toUpperCase()}</span>}</div>

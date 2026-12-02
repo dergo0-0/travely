@@ -3,10 +3,16 @@ import Icon from '../../shared/ui/Icon';
 import { getRoute, getRoutes, rateRoute, saveRoute, type RoutePoint, type TravelRoute } from '../../shared/api/routes';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { peopleSuggestions } from '../../shared/people';
+import { canonicalCity } from '../../shared/city';
 import RouteMap from './RouteMap';
 import './RoutesPage.css';
 
 type Props = { id?: number; create?: boolean; username: string | null; city?: string; date?: string; people?: number };
+
+const plural = (count: number, one: string, few: string, many: string) => {
+  const category = new Intl.PluralRules('uk').select(count);
+  return `${count} ${category === 'one' ? one : category === 'few' ? few : many}`;
+};
 
 export default function RoutesPage({ id, create, username, city = '', date = '', people = 0 }: Props) {
   const [routes, setRoutes] = useState<TravelRoute[]>([]);
@@ -50,8 +56,9 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
   }, [create]);
 
   const normalized = query.trim().toLocaleLowerCase('uk');
+  const normalizedCity = canonicalCity(query.trim()).toLocaleLowerCase('uk');
   const visible = routes.filter((item) =>
-    (!normalized || `${item.city} ${item.country} ${item.title}`.toLocaleLowerCase('uk').includes(normalized))
+    (!normalized || `${item.city} ${item.country} ${item.title}`.toLocaleLowerCase('uk').includes(normalized) || canonicalCity(item.city).toLocaleLowerCase('uk').includes(normalizedCity))
     && (!dateFilter || item.start_date === dateFilter)
     && (!peopleFilter || item.min_people <= peopleFilter)
   );
@@ -112,14 +119,14 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
       <div className="route-meta"><span>{route.city}{route.country && `, ${route.country}`}</span><span>{route.start_date ? new Intl.DateTimeFormat('uk-UA', { dateStyle: 'long' }).format(new Date(`${route.start_date}T12:00:00`)) : 'Будь-яка дата'}</span><span>{route.min_people === 1 ? 'Будь-яка компанія' : `${route.min_people}+ мандрівників`}</span></div>
       <p className="route-description">{route.description}</p><RouteMap points={route.points} />
       <p>Автор: <a href={`#profile?user=${route.author_id}`}>{route.author}</a></p>
-      <div className="route-rating"><strong>Оцінка: {route.rating ? `${route.rating} / 5` : 'ще немає'}</strong><span>{route.ratings_count} оцінок</span><div aria-label="Оцінити маршрут">{[1, 2, 3, 4, 5].map((score) => <button key={score} type="button" disabled={busy || !username} aria-label={`${score} зірок`} aria-pressed={route.my_rating === score} onClick={() => void vote(score)}>{score <= (route.my_rating ?? 0) ? '★' : '☆'}</button>)}</div>{!username && <a href="#login">Увійдіть, щоб оцінити</a>}</div>
+      <div className="route-rating"><strong>Оцінка: {route.rating ? `${route.rating} / 5` : 'ще немає'}</strong><span>{plural(route.ratings_count, 'оцінка', 'оцінки', 'оцінок')}</span><div aria-label="Оцінити маршрут">{[1, 2, 3, 4, 5].map((score) => <button key={score} type="button" disabled={busy || !username} aria-label={plural(score, 'зірка', 'зірки', 'зірок')} aria-pressed={route.my_rating === score} onClick={() => void vote(score)}>{score <= (route.my_rating ?? 0) ? '★' : '☆'}</button>)}</div>{!username && <a href="#login">Увійдіть, щоб оцінити</a>}</div>
     </article>}
   </main>;
 
   return <main className="routes-page"><div className="routes-heading"><p className="eyebrow">ПЛАНУЙТЕ ТА ВІДКРИВАЙТЕ</p><h1>Маршрути</h1><p>Мапи та плани подорожей від спільноти.</p></div>
     <div className="routes-filters"><label>Місто або назва<input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Знайти маршрут" /></label><label>Дата<input type="date" value={dateFilter} onChange={(event) => setDateFilter(event.target.value)} /></label><label>Кількість людей<input type="number" min="1" max="1000" step="1" inputMode="numeric" list="filter-people" value={peopleFilter || ''} onChange={(event) => setPeopleFilter(event.target.value ? Number(event.target.value) : 0)} placeholder="Будь-яка" /><datalist id="filter-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label><a className="route-primary routes-create" href={username ? '#route/new' : '#register'}>Створити маршрут</a></div>
     {loading && <p>Завантажуємо маршрути…</p>}{error && <p className="route-error" role="alert">{error}</p>}
-    {!loading && !error && visible.length === 0 && <p>За цими умовами маршрутів поки немає. <a href={username ? '#route/new' : '#register'}>Створіть перший</a>.</p>}
-    <div className="routes-grid">{visible.map((item) => <a href={`#route?id=${item.id}`} className="route-card" key={item.id}><div className="route-card-art">{item.image ? <img src={item.image} alt="" /> : <span aria-hidden="true">⌖</span>}</div><div><small>{item.city} · {item.min_people === 1 ? 'Будь-яка компанія' : `${item.min_people}+ людей`}</small><h2>{item.title}</h2><p>{item.description}</p><span>★ {item.rating ?? '—'} · {item.ratings_count} оцінок</span></div></a>)}</div>
+    {!loading && !error && visible.length === 0 && <div className="routes-empty" role="status"><Icon name="map" /><h2>{routes.length ? 'За цим запитом маршрутів немає' : 'Подорожі починаються з маршруту'}</h2><p>{routes.length ? 'Спробуйте інше місто, дату або кількість людей.' : 'Додайте свій улюблений шлях і поділіться ним із мандрівниками.'}</p><a className="route-primary" href={username ? '#route/new' : '#register'}>Створити маршрут</a></div>}
+    <div className="routes-grid">{visible.map((item) => <a href={`#route?id=${item.id}`} className="route-card" key={item.id}><div className="route-card-art">{item.image ? <img src={item.image} alt="" /> : <Icon name="map" />}</div><div><small>{item.city} · {item.min_people === 1 ? 'Будь-яка компанія' : `${item.min_people}+ людей`}</small><h2>{item.title}</h2><p>{item.description}</p><span>★ {item.rating ?? '—'} · {plural(item.ratings_count, 'оцінка', 'оцінки', 'оцінок')}</span></div></a>)}</div>
   </main>;
 }
