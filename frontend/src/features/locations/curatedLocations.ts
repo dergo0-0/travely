@@ -46,7 +46,7 @@ export const curatedLocations: CuratedLocation[] = [
   },
   {
     slug: 'tokyo-skytree', name: 'Токійська телевежа Skytree', city: 'Tokyo', country: 'Японія',
-    category: 'Культурні об’єкти та пам’ятки', address: 'Суміда, Токіо',
+    category: 'Унікальні місця', address: 'Суміда, Токіо',
     description: 'Tokyo Skytree — оглядова вежа з краєвидами міста. Поруч можна прогулятися вздовж річки Суміда.',
     image: tokyoSkytree, photos: [], latitude: null, longitude: null,
   },

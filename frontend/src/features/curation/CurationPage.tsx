@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
 import { canonicalCity } from '../../shared/city';
 import { peopleSuggestions } from '../../shared/people';
@@ -15,9 +15,18 @@ type CollectionPlace = { key: string; name: string; image: string | null; catego
 function LocationCarousel({ title, places }: { title: string; places: CollectionPlace[] }) {
   const track = useRef<HTMLDivElement>(null);
   const currentIndex = useRef(places.length);
-  const looping = places.length > 1;
+  const [visibleCards, setVisibleCards] = useState(() => window.innerWidth <= 700 ? 1 : window.innerWidth <= 900 ? 2 : 4);
+  const looping = places.length > visibleCards;
   const signature = places.map((place) => place.key).join('|');
   const copies = looping ? [0, 1, 2] : [1];
+  const gap = visibleCards === 1 ? 13 : visibleCards === 2 ? 16 : 20;
+  const stageStyle = looping ? undefined : { '--card-width': `calc((100% - ${(places.length - 1) * gap}px) / ${places.length})` } as CSSProperties;
+
+  useEffect(() => {
+    const updateVisibleCards = () => setVisibleCards(window.innerWidth <= 700 ? 1 : window.innerWidth <= 900 ? 2 : 4);
+    window.addEventListener('resize', updateVisibleCards);
+    return () => window.removeEventListener('resize', updateVisibleCards);
+  }, []);
 
   function cardPosition(index: number) {
     const element = track.current;
@@ -77,7 +86,7 @@ function LocationCarousel({ title, places }: { title: string; places: Collection
 
   return <section className="curation-carousel" aria-label={title}>
     <div className="curation-carousel-heading"><h2>{title}</h2></div>
-    <div className="curation-carousel-stage">
+    <div className="curation-carousel-stage" style={stageStyle}>
       <div className="curation-carousel-track" ref={track}>
       {copies.flatMap((copy) => places.map((place) => <a className="curation-place-card" href={place.href} key={`${copy}-${place.key}`} aria-hidden={looping && copy !== 1 ? true : undefined} tabIndex={looping && copy !== 1 ? -1 : undefined}>
         <span className="curation-place-image">{place.image ? <img src={place.image} alt="" loading="lazy" /> : <Icon name="map" />}</span>
@@ -164,7 +173,7 @@ export default function CurationPage({ query, date = '', people = '', username, 
     return () => controller.abort();
   }, [destination]);
 
-  const featured = isTokyo ? curatedLocations : [];
+  const featured = curatedLocations.filter((place) => canonicalCity(place.city) === destination);
   const categories = [...new Set([...featured.map((place) => place.category), ...locations.map((location) => location.category)].filter(Boolean))];
   const searchTerm = placeSearch.trim().toLocaleLowerCase('uk');
   const matchesPlace = (place: { name: string; category: string; city: string }) => !searchTerm || `${place.name} ${place.category} ${place.city}`.toLocaleLowerCase('uk').includes(searchTerm);

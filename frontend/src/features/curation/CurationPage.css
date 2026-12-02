@@ -22,24 +22,36 @@
   object-position: center;
 }
 
+.curation-hero::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(22 18 24 / 12%) 0%, rgb(22 18 24 / 55%) 35%, rgb(22 18 24 / 70%) 100%);
+  content: '';
+  pointer-events: none;
+}
+
 .curation-hero h1 {
   position: relative;
+  z-index: 2;
   max-width: 63%;
   margin: -3% 12% 0 0;
-  color: var(--plum);
+  color: #fff;
   font-size: clamp(64px, 7.8vw, 150px);
   font-family: 'Bruno Ace SC', sans-serif;
   font-weight: 400;
   letter-spacing: 0;
   line-height: 1;
   overflow-wrap: anywhere;
+  text-shadow: 0 3px 20px rgb(15 12 18 / 42%);
 }
 
-.curation-hero:not(.is-tokyo) h1 { color: #fff; font-family: var(--font-body); font-weight: 300; }
+.curation-hero:not(.is-tokyo) h1 { font-family: var(--font-body); font-weight: 300; }
 .curation-hero.is-tokyo { border-radius: 48px 48px 48px 48px; }
 
 .curation-hero-fields {
   position: absolute;
+  z-index: 2;
   right: 5%;
   bottom: 10%;
   left: 5%;
@@ -181,6 +193,7 @@
 
 @media (max-width: 700px) {
   .curation-hero { min-height: 560px; border-radius: 0 0 28px 28px; align-items: flex-start; justify-content: center; }
+  .curation-hero::before { background: linear-gradient(180deg, rgb(22 18 24 / 18%) 0%, rgb(22 18 24 / 62%) 30%, rgb(22 18 24 / 38%) 65%, rgb(22 18 24 / 55%) 100%); }
   .curation-hero.is-tokyo { border-radius: 28px; }
   .curation-hero-image { object-position: 38% center; }
   .curation-hero h1 { max-width: 92%; margin: 160px 0 0; font-size: clamp(54px, 15vw, 96px); text-align: center; }
