@@ -16,7 +16,7 @@ export default function TravelInspiration() {
         preserveAspectRatio="none"
         aria-hidden="true"
       >
-        <path d="M 48 67 C 142 7 252 -6 356 27 C 631 82 833 355 1103 385 C 1340 412 1380 240 1617 302 C 1818 355 1922 554 1970 590" />
+        <path d="M -150 225 C -70 122 -6 101 48 67 C 142 7 252 -6 356 27 C 631 82 833 355 1103 385 C 1340 412 1380 240 1617 302 C 1818 355 1922 554 2100 710" />
       </svg>
       <span className="discover-pin discover-pin-map" aria-hidden="true">
         <Icon name="map" />

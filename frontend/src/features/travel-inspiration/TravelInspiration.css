@@ -51,7 +51,7 @@
   fill: none;
   stroke: #4b4348;
   stroke-width: 34;
-  stroke-linecap: round;
+  stroke-linecap: butt;
   stroke-linejoin: round;
   pointer-events: none;
 }
