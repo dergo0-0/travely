@@ -155,7 +155,7 @@
 .curation-post-search input { width: 100%; border: 0; outline: 0; background: transparent; font-size: 13px; }
 .curation-primary-button { display: inline-flex; min-height: 48px; padding: 0 24px; align-items: center; justify-content: center; border: 0; border-radius: 999px; color: #fff; background: var(--plum); font-size: 13px; text-decoration: none; cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
 .curation-primary-button:disabled { opacity: .6; cursor: wait; }
-.curation-post-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.curation-post-grid { min-width: 0; }
 .curation-post-card { overflow: hidden; border: 1px solid #e1dbde; border-radius: 22px; background: #fff; box-shadow: 0 12px 32px rgb(50 41 48 / 5%); }
 @media (hover: hover) {
   .curation-featured-card:hover img, .curation-post-card:hover > img { transform: scale(1.035); }
@@ -212,7 +212,6 @@
   .curation-featured-card h3 { font-size: 12px; }
   .curation-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
   .curation-card-art { height: 140px; }
-  .curation-post-grid { grid-template-columns: 1fr; }
   .curation-posts { margin-top: 56px; }
   .curation-posts .curation-section-heading { align-items: flex-start; flex-direction: column; }
   .curation-cover-form, .curation-post-form { padding: 20px; }

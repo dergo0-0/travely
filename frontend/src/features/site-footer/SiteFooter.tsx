@@ -24,17 +24,7 @@ export default function SiteFooter() {
           <a className="brand" href="#home" aria-label="TRAVELY — на головну">
             <BrandLogo className="brand-logo" />
           </a>
-          <p>Відкривай нові місця. Створюй свої маршрути!</p>
         </div>
-        <nav className="footer-links" aria-label="Навігація у підвалі">
-          <a href="#home">Головна</a>
-          <a href="#routes">Маршрути</a>
-          <a href="#locations">Локації</a>
-        </nav>
-        <nav className="footer-links" aria-label="Інформація">
-          <a href="#posts">Пости</a>
-          <a href="#contact">Запитання</a>
-        </nav>
       </div>
     </footer>
   );

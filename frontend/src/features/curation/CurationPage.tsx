@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
+import CardCarousel from '../../shared/ui/CardCarousel';
 import { canonicalCity } from '../../shared/city';
 import { peopleSuggestions } from '../../shared/people';
 import { searchLocations, type Location } from '../../shared/api/locations';
@@ -317,16 +318,14 @@ export default function CurationPage({ query, date = '', people = '', username, 
           {contentLoading && <p className="curation-state">Завантажуємо історії…</p>}
           {contentError && <div className="curation-empty-city" role="status"><Icon name="map" /><h3>Розкажіть про своє місто</h3><p>Зараз не вдалося перевірити пости й фото для «{destination}». Коли сервіс відновиться, зареєстровані мандрівники зможуть додавати історії та головне фото.</p>{!username && <a className="curation-primary-button" href="#register">Зареєструватися</a>}</div>}
           {!contentLoading && !contentError && posts.length > 0 && visiblePosts.length === 0 && <p className="curation-state">За цим запитом постів немає. Спробуйте інші слова.</p>}
-          {!contentLoading && !contentError && visiblePosts.length > 0 && <div className="curation-post-grid">
-            {visiblePosts.map((post) => <article className="curation-post-card" key={post.id}>
+          {!contentLoading && !contentError && visiblePosts.length > 0 && <CardCarousel className="curation-post-grid" items={visiblePosts} itemKey={(post) => post.id} label={`Пости про місто ${destination}`} itemName="пост" desktop={2} tablet={1} renderItem={(post) => <article className="curation-post-card">
               {post.image && <img src={post.image} alt="" />}
               <div className="curation-post-copy">
                 <span className="curation-post-meta">{post.author} · {new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.created_at))}</span>
                 <h3><a href={`#post?id=${post.id}&city=${encodeURIComponent(destination)}`}>{post.title}</a></h3><p>{post.body}</p>
                 {post.author_id === userId && <button type="button" className="curation-text-button" onClick={() => startPost(post)}>Редагувати</button>}
               </div>
-            </article>)}
-          </div>}
+            </article>} />}
           {!contentLoading && !contentError && posts.length === 0 && !cover && !isTokyo && <div className="curation-empty-city" role="status">
             <Icon name="map" />
             <h3>Покажіть своє місто світові</h3>

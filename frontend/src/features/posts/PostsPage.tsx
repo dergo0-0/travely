@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import Icon from '../../shared/ui/Icon';
+import CardCarousel from '../../shared/ui/CardCarousel';
 import { getCityPosts, saveCityPost, type CityPost } from '../../shared/api/cityContent';
 import { canonicalCity } from '../../shared/city';
 import './PostsPage.css';
@@ -75,14 +76,14 @@ export default function PostsPage({ username, city: selectedCity = '' }: Props) 
       {saveError && <p className="posts-error" role="alert">{saveError}</p>}
       <button className="posts-submit" type="submit" disabled={saving}>{saving ? 'Публікуємо…' : 'Опублікувати пост'}</button>
     </form>}
-    <div className="posts-grid" aria-live="polite" aria-busy={loading}>
+    <div className="posts-results" aria-live="polite" aria-busy={loading}>
       {loading && <p className="posts-state">Завантажуємо пости…</p>}
       {loadError && <div className="posts-state" role="status"><p>Не вдалося завантажити пости.</p><button type="button" onClick={() => window.location.reload()}>Спробувати ще раз</button></div>}
       {!loading && !loadError && displayedPosts.length === 0 && <div className="posts-state"><p>{query || filter === 'new' ? 'За цими умовами постів немає.' : 'Пости ще не з’явилися. Напишіть першу історію.'}</p></div>}
-      {!loading && !loadError && displayedPosts.map((post) => <a className="posts-card" href={`#post?id=${post.id}&city=${encodeURIComponent(post.city)}`} key={post.id}>
+      {!loading && !loadError && displayedPosts.length > 0 && <CardCarousel items={displayedPosts} itemKey={(post) => post.id} label="Пости мандрівників" itemName="пост" renderItem={(post) => <a className="posts-card" href={`#post?id=${post.id}&city=${encodeURIComponent(post.city)}`}>
         {post.image ? <img src={post.image} alt="" /> : <span className="posts-card-placeholder" aria-hidden="true">{post.city.slice(0, 1).toLocaleUpperCase('uk')}</span>}
         <span className="posts-card-copy"><small>{post.city} · {new Intl.DateTimeFormat('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(post.created_at))}</small><strong>{post.title}</strong><span>{post.body}</span><em>Читати пост <Icon name="arrow-up-right" /></em></span>
-      </a>)}
+      </a>} />}
     </div>
   </main>;
 }

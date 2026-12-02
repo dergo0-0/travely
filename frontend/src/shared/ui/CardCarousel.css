@@ -1,0 +1,12 @@
+.card-carousel { min-width: 0; width: 100%; }
+.card-carousel-controls { display: flex; min-height: 46px; margin-bottom: 14px; justify-content: flex-end; gap: 10px; }
+.card-carousel-controls button { display: grid; width: 44px; height: 44px; padding: 0; place-items: center; border: 1px solid #827680; border-radius: 50%; color: var(--plum); background: #f1eef0; box-shadow: 0 5px 14px rgb(41 31 39 / 10%); cursor: pointer; transition: color 180ms ease, background-color 180ms ease, transform 180ms ease; }
+.card-carousel-controls button:hover { color: #fff; background: var(--plum); transform: scale(1.06); }
+.card-carousel-controls button:focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; }
+.card-carousel-controls svg { width: 20px; height: 20px; }
+.card-carousel-track { display: grid; min-width: 0; grid-auto-columns: var(--carousel-card-width); grid-auto-flow: column; gap: var(--carousel-gap); overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 3px 2px 12px; }
+.card-carousel-track::-webkit-scrollbar { display: none; }
+.card-carousel-slot { display: flex; min-width: 0; scroll-snap-align: start; }
+.card-carousel-slot > * { width: 100%; }
+@media (max-width: 700px) { .card-carousel-controls { margin-bottom: 12px; } .card-carousel-controls button { width: 40px; height: 40px; } }
+@media (prefers-reduced-motion: reduce) { .card-carousel-controls button { transition: none; } }
