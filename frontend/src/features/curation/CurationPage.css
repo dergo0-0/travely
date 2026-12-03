@@ -93,6 +93,7 @@
 .curation-hero-fields input:focus-visible { outline: none; }
 .curation-hero-fields input::placeholder { color: rgb(255 255 255 / 84%); }
 .curation-hero-fields input:disabled { opacity: 1; }
+.curation-city-error { position: absolute; z-index: 3; right: 0; bottom: calc(100% + 8px); max-width: min(560px, 100%); margin: 0; padding: 8px 14px; border-radius: 12px; color: #fff; background: rgb(90 36 49 / 92%); font-size: 13px; }
 .curation-search-button { min-width: 150px; min-height: 52px; border: 0; border-radius: 999px; color: #fff; background: var(--plum); cursor: pointer; transition: background 150ms ease, transform 150ms ease; }
 .curation-search-button:hover, .curation-primary-button:hover { background: #6a5966; }
 .curation-search-button:active, .curation-primary-button:active { transform: translateY(1px); }
@@ -199,6 +200,7 @@
   .curation-hero h1 { max-width: 92%; margin: 160px 0 0; font-size: clamp(54px, 15vw, 96px); text-align: center; }
   .curation-hero-fields { right: 5%; bottom: 22px; left: 5%; width: 90%; padding: 14px; flex-direction: column; gap: 9px; border-radius: 22px; }
   .curation-hero-fields label { width: 100%; max-width: none; min-height: 44px; height: 44px; flex: none; border-radius: 13px; }
+  .curation-city-error { right: 0; left: 0; max-width: none; }
   .curation-search-button { width: 100%; min-height: 48px; }
   .curation-results { width: 90%; margin: 38px auto 80px; }
   .curation-controls { align-items: stretch; }

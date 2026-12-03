@@ -5,6 +5,7 @@ import { getRoute, getRoutes, rateRoute, saveRoute, type RoutePoint, type Travel
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { peopleSuggestions } from '../../shared/people';
 import { canonicalCity } from '../../shared/city';
+import { withoutCityDigits } from '../../shared/api/cities';
 import RouteMap from './RouteMap';
 import './RoutesPage.css';
 
@@ -89,7 +90,7 @@ export default function RoutesPage({ id, create, username, city = '', date = '',
     <a className="routes-back" href="#routes"><Icon name="arrow-left" /> Усі маршрути</a>
     <div className="routes-heading"><p className="eyebrow">ВАША ПОДОРОЖ</p><h1>Створити маршрут</h1><p>Додайте точки на мапі в порядку подорожі та розкажіть про свій план.</p></div>
     {!username ? <p>Щоб створити маршрут, <a href="#register">зареєструйтеся</a> або <a href="#login">увійдіть</a>.</p> : <form className="route-form" onSubmit={submit}>
-      <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мінімум мандрівників<input name="min_people" type="number" min="1" max="1000" step="1" inputMode="numeric" list="route-people" defaultValue={1} required /><datalist id="route-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label></div>
+      <div className="route-form-grid"><label>Назва маршруту<input name="title" required maxLength={160} placeholder="Вихідні у Львові" /></label><label>Місто<input name="city" required maxLength={100} defaultValue={city} onInput={(event) => { event.currentTarget.value = withoutCityDigits(event.currentTarget.value); }} placeholder="Львів" /></label><label>Країна<input name="country" maxLength={100} placeholder="Україна" /></label><label>Дата подорожі<input name="start_date" type="date" defaultValue={date} /></label><label>Мінімум мандрівників<input name="min_people" type="number" min="1" max="1000" step="1" inputMode="numeric" list="route-people" defaultValue={1} required /><datalist id="route-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist></label></div>
       <label>Опис маршруту<textarea name="description" required rows={5} placeholder="Що варто побачити дорогою?" /></label>
       <div className="route-cover-field">
         <span className="route-cover-title">Фото обкладинки <small>за бажанням</small></span>

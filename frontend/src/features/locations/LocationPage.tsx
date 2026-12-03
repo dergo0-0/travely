@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import Icon from '../../shared/ui/Icon';
 import { createLocation, getLocation, type LocationDetail } from '../../shared/api/locationDetails';
 import { searchAddress, type AddressMatch } from '../../shared/api/geocoding';
+import { withoutCityDigits } from '../../shared/api/cities';
 import RouteMap from '../routes/RouteMap';
 import { getCuratedLocation } from './curatedLocations';
 import './LocationPage.css';
@@ -94,7 +95,7 @@ export default function LocationPage({ id, curatedSlug, username, collectionHref
     setAddressMatches([]);
     setMapPoint(null);
     setSelectedMatch(null);
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, [field]: field === 'city' ? withoutCityDigits(value) : value }));
   }
 
   useEffect(() => {

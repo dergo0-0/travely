@@ -26,7 +26,7 @@ export async function getLocation(id: number, signal?: AbortSignal): Promise<Loc
 
 export async function createLocation(location: NewLocation, images: File[] = []): Promise<LocationDetail> {
   const form = new FormData();
-  Object.entries({ ...location, city: canonicalCity(location.city) }).forEach(([key, value]) => form.set(key, String(value)));
+  Object.entries(location).forEach(([key, value]) => form.set(key, String(value)));
   if (images[0]) form.set('image', images[0]);
   images.slice(1).forEach((image) => form.append('extra_photos', image));
   const response = await apiRequest('/locations/', {

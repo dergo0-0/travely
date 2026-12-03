@@ -55,7 +55,7 @@ async function submit<T>(path: string, method: 'POST' | 'PATCH', form: FormData)
 
 export function saveCityCover(city: string, image: File, existingId?: number) {
   const form = new FormData();
-  form.set('city', canonicalCity(city));
+  form.set('city', city);
   form.set('image', image);
   return submit<CityCover>(existingId ? `/city-covers/${existingId}/` : '/city-covers/', existingId ? 'PATCH' : 'POST', form)
     .then((cover) => ({ ...cover, city: canonicalCity(cover.city) }));
@@ -63,7 +63,7 @@ export function saveCityCover(city: string, image: File, existingId?: number) {
 
 export function saveCityPost(city: string, title: string, body: string, image?: File | null, existingId?: number) {
   const form = new FormData();
-  form.set('city', canonicalCity(city));
+  form.set('city', city);
   form.set('title', title);
   form.set('body', body);
   if (image) form.set('image', image);

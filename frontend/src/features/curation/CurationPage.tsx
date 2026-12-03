@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 import Icon from '../../shared/ui/Icon';
 import CardCarousel from '../../shared/ui/CardCarousel';
 import { canonicalCity } from '../../shared/city';
+import { resolveCity, withoutCityDigits } from '../../shared/api/cities';
 import { peopleSuggestions } from '../../shared/people';
 import { searchLocations, type Location } from '../../shared/api/locations';
 import { getCityCovers, getCityPosts, saveCityCover, saveCityPost, type CityCover, type CityPost } from '../../shared/api/cityContent';
@@ -108,6 +109,8 @@ export default function CurationPage({ query, date = '', people = '', username, 
   const destination = canonicalCity(query || 'Tokyo');
   const isTokyo = /^(токіо|токио|tokyo)$/i.test(destination);
   const [input, setInput] = useState(destination);
+  const [citySearchError, setCitySearchError] = useState('');
+  const [citySearching, setCitySearching] = useState(false);
   const [tripDate, setTripDate] = useState(date);
   const [tripPeople, setTripPeople] = useState(people);
   const [locations, setLocations] = useState<Location[]>([]);
@@ -198,19 +201,25 @@ export default function CurationPage({ query, date = '', people = '', username, 
     }
   }, [editPostId, contentLoading, posts, userId]);
 
-  function handleSearch(event: FormEvent<HTMLFormElement>) {
+  async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const next = canonicalCity(input);
-    if (!next) return;
-    const params = new URLSearchParams({ city: next });
-    if (tripDate) params.set('date', tripDate);
-    if (tripPeople) params.set('people', tripPeople);
-    const nextHash = `#collection?${params}`;
-    if (window.location.hash === nextHash) {
-      setInput(next);
-      return;
-    }
-    window.location.hash = nextHash;
+    if (citySearching) return;
+    setCitySearchError('');
+    setCitySearching(true);
+    try {
+      const next = await resolveCity(input);
+      const params = new URLSearchParams({ city: next });
+      if (tripDate) params.set('date', tripDate);
+      if (tripPeople) params.set('people', tripPeople);
+      const nextHash = `#collection?${params}`;
+      if (window.location.hash === nextHash) {
+        setInput(next);
+        return;
+      }
+      window.location.hash = nextHash;
+    } catch (cause) {
+      setCitySearchError(cause instanceof Error ? cause.message : 'Не вдалося перевірити місто.');
+    } finally { setCitySearching(false); }
   }
 
   function startPost(post?: CityPost) {
@@ -258,7 +267,7 @@ export default function CurationPage({ query, date = '', people = '', username, 
         <form className="curation-hero-fields" onSubmit={handleSearch} aria-label="Параметри подорожі">
           <label className="curation-field">
             <Icon name="location" />
-            <input value={input} onChange={(event) => setInput(event.target.value)} placeholder="Місто або місце" aria-label="Місто або місце" required />
+            <input value={input} onChange={(event) => { setInput(withoutCityDigits(event.target.value)); setCitySearchError(''); }} placeholder="Введіть місто" aria-label="Місто" maxLength={100} required />
           </label>
           <label className="curation-field">
             <Icon name="calendar" />
@@ -269,7 +278,8 @@ export default function CurationPage({ query, date = '', people = '', username, 
             <input type="number" min="1" max="1000" step="1" inputMode="numeric" list="curation-people" value={tripPeople} onChange={(event) => setTripPeople(event.target.value)} placeholder="Скільки вас?" aria-label="Кількість мандрівників" />
             <datalist id="curation-people">{peopleSuggestions.map((count) => <option key={count} value={count} />)}</datalist>
           </label>
-          <button className="curation-search-button" type="submit">Пошук</button>
+          <button className="curation-search-button" type="submit" disabled={citySearching}>{citySearching ? 'Перевіряємо…' : 'Пошук'}</button>
+          {citySearchError && <p className="curation-city-error" role="alert">{citySearchError}</p>}
         </form>
       </section>
 

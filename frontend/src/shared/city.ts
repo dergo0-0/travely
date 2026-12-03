@@ -3,6 +3,7 @@ const spellings: Record<string, string[]> = {
   Lviv: ['Львів', 'Львов', 'Lvov', 'Lwow'],
   Odesa: ['Одеса', 'Одесса', 'Odessa'],
   Tokyo: ['Токіо', 'Токио', 'Tokio'],
+  Osaka: ['Осака'],
   London: ['Лондон'], Paris: ['Париж'], Rome: ['Рим'],
   'New York': ['Нью-Йорк', 'Нью Йорк', 'New-York'],
   Berlin: ['Берлін', 'Берлин'], Warsaw: ['Варшава'], Prague: ['Прага'],
